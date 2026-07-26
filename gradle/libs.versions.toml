@@ -33,7 +33,7 @@ okhttp = "4.12.0"
 # 图片加载
 coil = "2.7.0"
 # 弹幕
-danmakuFlameMaster = "0.9.7L"
+danmakuFlameMaster = "0.9.25"
 # 日志
 timber = "5.0.1"
 # 文档生成

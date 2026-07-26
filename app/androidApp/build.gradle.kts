@@ -5,6 +5,10 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
 }
 
+repositories {
+    maven { url = uri("https://jitpack.io") }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
@@ -50,6 +54,9 @@ dependencies {
 
     // 日志
     implementation(libs.timber)
+
+    // 弹幕（DanmakuFlameMaster）
+    implementation(libs.danmaku.flame.master)
 
     // OkHttp 网络层（接口请求、分片下载、拦截器）
     implementation(libs.okhttp)

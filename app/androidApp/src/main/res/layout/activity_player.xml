@@ -37,6 +37,12 @@
         app:controller_hide_on_touch="true"
         app:auto_show="true" />
 
+    <!-- 弹幕图层：叠加在 PlayerView 之上、状态遮罩之下 -->
+    <master.flame.danmaku.ui.widget.DanmakuView
+        android:id="@+id/danmaku_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <!-- 状态页容器：加载中 / 错误 / 网络异常，默认隐藏 -->
     <FrameLayout
         android:id="@+id/fl_player_state_container"
