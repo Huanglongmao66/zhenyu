@@ -68,6 +68,8 @@
 
     <!-- ========== 通用黑白色 ========== -->
     <color name="white">#FFFFFFFF</color>
+    <color name="white_30">#4DFFFFFF</color>
+    <color name="white_50">#80FFFFFF</color>
     <color name="black">#FF000000</color>
 
     <!-- ========== 排行榜金银铜色 ========== -->

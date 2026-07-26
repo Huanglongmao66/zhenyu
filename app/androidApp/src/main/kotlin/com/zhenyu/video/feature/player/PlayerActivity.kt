@@ -21,6 +21,8 @@ import com.zhenyu.video.core.network.ApiResult
 import com.zhenyu.video.data.model.VideoDetail
 import com.zhenyu.video.data.repository.VideoRepository
 import com.zhenyu.video.databinding.ActivityPlayerBinding
+import com.zhenyu.video.platform.player.GestureFloatController
+import com.zhenyu.video.platform.player.PlayerGestureHelper
 import com.zhenyu.video.platform.player.PlayerManager
 import com.zhenyu.video.ui.widget.StateView
 import kotlinx.coroutines.launch
@@ -72,6 +74,18 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     /** 窗口 Insets 控制器（用于隐藏/显示状态栏和导航栏）。 */
     private lateinit var windowInsetsController: WindowInsetsControllerCompat
 
+    /** 手势控制器（亮度/音量/进度调节）。 */
+    private lateinit var gestureHelper: PlayerGestureHelper
+
+    /** 控制栏是否可见。 */
+    private var isControllerVisible: Boolean = true
+
+    /** 控制栏自动隐藏延时（ms）。 */
+    private val controllerHideDelayMs: Long = 3000
+
+    /** 控制栏自动隐藏的 Runnable。 */
+    private val hideControllerRunnable = Runnable { hideController() }
+
     /**
      * 提供 ViewBinding 实例。
      *
@@ -97,6 +111,7 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     override fun onCreateView(savedInstanceState: Bundle?) {
         initWindowController()
         initPlayerView()
+        initGesture()
         initStateView()
         observePlayerState()
         loadVideo()
@@ -131,6 +146,55 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
         PlayerManager.initialize(this, lifecycle)
         PlayerManager.getPlayer()?.let { player ->
             binding.playerView.player = player
+        }
+        // 使用自定义控制栏时禁用默认控制栏
+        binding.playerView.useController = false
+    }
+
+    /**
+     * 初始化手势控制器。
+     *
+     * 支持：左侧上下滑调节亮度、右侧上下滑调节音量、左右滑动快进快退、
+     * 单击显示/隐藏控制栏、双击播放/暂停。
+     */
+    private fun initGesture() {
+        gestureHelper = PlayerGestureHelper(
+            context = this,
+            window = window,
+            view = binding.playerView,
+            listener = object : PlayerGestureHelper.OnGestureListener {
+                override fun onSingleTap() {
+                    toggleController()
+                }
+
+                override fun onDoubleTap() {
+                    if (PlayerManager.isPlaying.value) {
+                        PlayerManager.pause()
+                    } else {
+                        PlayerManager.resume()
+                    }
+                }
+
+                override fun onSeek(positionMs: Long) {
+                    PlayerManager.seekTo(positionMs)
+                }
+
+                override fun getCurrentPosition(): Long {
+                    return PlayerManager.currentPosition.value
+                }
+
+                override fun getDuration(): Long {
+                    return PlayerManager.duration.value
+                }
+
+                override fun isPlaying(): Boolean {
+                    return PlayerManager.isPlaying.value
+                }
+            }
+        )
+        // 把触摸事件转发给手势控制器
+        binding.playerView.setOnTouchListener { _, event ->
+            gestureHelper.onTouchEvent(event)
         }
     }
 
@@ -287,6 +351,43 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     }
 
     /**
+     * 切换控制栏显示/隐藏。
+     */
+    private fun toggleController() {
+        if (isControllerVisible) {
+            hideController()
+        } else {
+            showController()
+        }
+    }
+
+    /**
+     * 显示控制栏并启动自动隐藏倒计时。
+     */
+    private fun showController() {
+        isControllerVisible = true
+        binding.playerView.useController = true
+        binding.playerView.showController()
+        resetControllerHideTimer()
+    }
+
+    /**
+     * 隐藏控制栏。
+     */
+    private fun hideController() {
+        isControllerVisible = false
+        binding.playerView.hideController()
+    }
+
+    /**
+     * 重置控制栏自动隐藏倒计时。
+     */
+    private fun resetControllerHideTimer() {
+        binding.playerView.removeCallbacks(hideControllerRunnable)
+        binding.playerView.postDelayed(hideControllerRunnable, controllerHideDelayMs)
+    }
+
+    /**
      * Activity 销毁：解绑 [PlayerView] 与 [PlayerManager] 的 Lifecycle。
      *
      * 注意：**不释放 [PlayerManager]**（全局单例，由 App 退出时统一释放）。
@@ -294,6 +395,7 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
      */
     override fun onDestroy() {
         super.onDestroy()
+        binding.playerView.removeCallbacks(hideControllerRunnable)
         binding.playerView.player = null
         PlayerManager.detachLifecycle(lifecycle)
     }
