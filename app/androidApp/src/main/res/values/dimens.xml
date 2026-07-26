@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========== 圆角（全局统一） ========== -->
+    <!-- 卡片圆角：12dp -->
+    <dimen name="corner_card">12dp</dimen>
+    <!-- 按钮圆角：8dp -->
+    <dimen name="corner_button">8dp</dimen>
+    <!-- 标签圆角：4dp -->
+    <dimen name="corner_tag">4dp</dimen>
+
+    <!-- ========== 间距（三档统一） ========== -->
+    <!-- 间距小：10dp -->
+    <dimen name="spacing_small">10dp</dimen>
+    <!-- 间距中：15dp -->
+    <dimen name="spacing_medium">15dp</dimen>
+    <!-- 间距大：20dp -->
+    <dimen name="spacing_large">20dp</dimen>
+    <!-- 标签内边距：4dp -->
+    <dimen name="spacing_tag">4dp</dimen>
+
+    <!-- ========== 触控区域 ========== -->
+    <!-- 最小触控区域：48dp（Material 设计规范） -->
+    <dimen name="min_touch_target">48dp</dimen>
+
+    <!-- ========== 文字字号 ========== -->
+    <dimen name="text_size_title">18sp</dimen>
+    <dimen name="text_size_body">14sp</dimen>
+    <dimen name="text_size_caption">12sp</dimen>
+
+    <!-- ========== 播放器相关 ========== -->
+    <!-- 控制栏高度 -->
+    <dimen name="player_controller_height">56dp</dimen>
+    <!-- 进度条高度 -->
+    <dimen name="player_progress_height">3dp</dimen>
+    <!-- 进度条触摸放大区域高度 -->
+    <dimen name="player_progress_touch_height">24dp</dimen>
+
+    <!-- ========== 底部导航栏 ========== -->
+    <dimen name="bottom_nav_height">56dp</dimen>
+    <dimen name="bottom_nav_icon_size">24dp</dimen>
+</resources>

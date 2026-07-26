@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  我的页 Fragment 布局（阶段 2 骨架）。
+
+  结构：
+  1. 顶部折叠头部（CollapsingToolbarLayout）
+     - 背景大图
+     - 头像 + 昵称 + 简介
+     - 数据统计（获赞/关注/粉丝）
+  2. TabLayout（作品/收藏/喜欢）
+  3. ViewPager2 + 双列 Grid 列表
+
+  层级：CoordinatorLayout → AppBarLayout(CollapsingToolbarLayout) + TabLayout + ViewPager2
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_page"
+    android:fitsSystemWindows="true">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/abl_mine"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/bg_page"
+        app:elevation="0dp">
+
+        <com.google.android.material.appbar.CollapsingToolbarLayout
+            android:id="@+id/ctl_mine"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_scrollFlags="scroll|exitUntilCollapsed"
+            app:contentScrim="@color/bg_page"
+            app:statusBarScrim="@android:color/transparent">
+
+            <!-- 头部背景图 -->
+            <ImageView
+                android:id="@+id/iv_mine_bg"
+                android:layout_width="match_parent"
+                android:layout_height="180dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_launcher_background"
+                android:contentDescription="@string/desc_mine_bg" />
+
+            <!-- 头部内容容器（头像 + 昵称 + 简介 + 统计） -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="120dp"
+                android:paddingStart="@dimen/spacing_large"
+                android:paddingEnd="@dimen/spacing_large"
+                android:paddingBottom="@dimen/spacing_large">
+
+                <!-- 头像 -->
+                <ImageView
+                    android:id="@+id/iv_mine_avatar"
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:src="@drawable/ic_launcher_foreground"
+                    android:contentDescription="@string/desc_mine_avatar"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent" />
+
+                <!-- 昵称 -->
+                <TextView
+                    android:id="@+id/tv_mine_nickname"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_medium"
+                    android:text="@string/mine_default_nickname"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_size_title"
+                    android:textStyle="bold"
+                    app:layout_constraintTop_toTopOf="@id/iv_mine_avatar"
+                    app:layout_constraintStart_toEndOf="@id/iv_mine_avatar" />
+
+                <!-- 简介 -->
+                <TextView
+                    android:id="@+id/tv_mine_bio"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/spacing_medium"
+                    android:layout_marginTop="@dimen/spacing_small"
+                    android:maxLines="2"
+                    android:ellipsize="end"
+                    android:text="@string/mine_default_bio"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="@dimen/text_size_caption"
+                    app:layout_constraintTop_toBottomOf="@id/tv_mine_nickname"
+                    app:layout_constraintStart_toEndOf="@id/iv_mine_avatar"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+                <!-- 统计数据行 -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/ll_mine_stats"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/spacing_large"
+                    app:layout_constraintTop_toBottomOf="@id/iv_mine_avatar">
+
+                    <!-- 获赞 -->
+                    <LinearLayout
+                        android:id="@+id/ll_stat_likes"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toStartOf="@id/ll_stat_following">
+
+                        <TextView
+                            android:id="@+id/tv_stat_likes_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mine_stat_likes_default"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/text_size_body"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/mine_stat_likes"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/text_size_caption" />
+                    </LinearLayout>
+
+                    <!-- 关注 -->
+                    <LinearLayout
+                        android:id="@+id/ll_stat_following"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        app:layout_constraintStart_toEndOf="@id/ll_stat_likes"
+                        app:layout_constraintEnd_toStartOf="@id/ll_stat_followers">
+
+                        <TextView
+                            android:id="@+id/tv_stat_following_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mine_stat_following_default"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/text_size_body"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/mine_stat_following"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/text_size_caption" />
+                    </LinearLayout>
+
+                    <!-- 粉丝 -->
+                    <LinearLayout
+                        android:id="@+id/ll_stat_followers"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        app:layout_constraintStart_toEndOf="@id/ll_stat_following"
+                        app:layout_constraintEnd_toEndOf="parent">
+
+                        <TextView
+                            android:id="@+id/tv_stat_followers_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mine_stat_followers_default"
+                            android:textColor="@color/text_primary"
+                            android:textSize="@dimen/text_size_body"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/mine_stat_followers"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="@dimen/text_size_caption" />
+                    </LinearLayout>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+
+        <!-- TabLayout（作品/收藏/喜欢） -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tl_mine_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            app:tabMode="fixed"
+            app:tabGravity="fill"
+            app:tabIndicatorColor="@color/color_primary"
+            app:tabIndicatorHeight="2dp"
+            app:tabSelectedTextColor="@color/color_primary"
+            app:tabTextColor="@color/text_secondary"
+            app:tabTextAppearance="@style/MineTabText"
+            app:layout_scrollFlags="scroll|enterAlways" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <!-- ViewPager2 承载各 Tab 内容 -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/vp_mine"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

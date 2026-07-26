@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  分类 Tag Item 布局（用于找片页分类横向列表）。
+-->
+<com.google.android.material.chip.Chip
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/chip_category"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:textColor="@color/text_primary"
+    android:textSize="@dimen/text_size_body"
+    app:chipBackgroundColor="@color/bg_card"
+    app:chipCornerRadius="16dp"
+    app:chipMinHeight="32dp"
+    app:chipStartPadding="12dp"
+    app:chipEndPadding="12dp"
+    app:checkedIconVisible="false"
+    app:checkedIcon="@null" />

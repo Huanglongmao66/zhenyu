@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  长视频播放页布局（阶段 2 实现入口）。
+
+  层级规范（从下至上，详见 [技术文档 §7.2]）：
+  1. Surface 画布（PlayerView 内置 TextureView，渲染视频帧）
+  2. 弹幕图层（阶段 3 接入 DanmakuView，叠加在 PlayerView 之上）
+  3. 状态遮罩（加载/缓冲/错误，[StateView] 复用）
+  4. 控制栏（PlayerView 默认控制器，阶段 2-9 替换为自定义 [PlayerControllerView]）
+  5. 手势浮窗（阶段 2-8 接入 [GestureFloatView]）
+
+  根布局使用 FrameLayout，嵌套层级 ≤ 3，禁止 ScrollView 嵌套。
+-->
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/player_background"
+    android:fitsSystemWindows="false">
+
+    <!--
+      ExoPlayer 渲染容器：Media3 PlayerView。
+      - use_controller：显示默认控制栏（播放/暂停/进度/全屏），阶段 2-9 替换为自定义控制栏。
+      - surface_type：texture_view，便于弹幕图层叠加与画布缩放。
+      - resize_mode：保持视频原始宽高比，居中显示。
+      - show_buffering：缓冲时显示加载指示器。
+    -->
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/player_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:resize_mode="fit"
+        app:surface_type="texture_view"
+        app:show_buffering="when_playing"
+        app:use_controller="true"
+        app:controller_hide_on_touch="true"
+        app:auto_show="true" />
+
+    <!-- 状态页容器：加载中 / 错误 / 网络异常，默认隐藏 -->
+    <FrameLayout
+        android:id="@+id/fl_player_state_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- 阶段 3 在此叠加 DanmakuView（弹幕图层） -->
+    <!-- 阶段 2-8 在此叠加 GestureFloatView（手势浮窗） -->
+
+</FrameLayout>

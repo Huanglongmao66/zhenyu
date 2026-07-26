@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 网络访问权限（视频播放、数据加载） -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Zhenyu"
+        android:usesCleartextTraffic="true">
+
+        <!-- 主 Activity：5 大主页底部导航入口 -->
+        <activity
+            android:exported="true"
+            android:name=".MainActivity"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          长视频播放 Activity（独立 Activity，由 [HomeFragment] 等页面通过 Intent 跳转）。
+          - configChanges：横竖屏切换不重建 Activity，由 [PlayerManager] 自行适配画布。
+          - screenOrientation：未指定（unspecified），允许用户横屏播放长视频。
+          - theme：使用全屏主题，避免状态栏/导航栏遮挡画面。
+        -->
+        <activity
+            android:name=".feature.player.PlayerActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.Zhenyu" />
+    </application>
+
+</manifest>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  排行榜 Fragment 布局（阶段 2 骨架）。
+
+  结构（从上至下）：
+  1. 顶部标题栏 + 日/周/月 Tab
+  2. 排行榜单列列表（RecyclerView）
+  3. 前三名金银铜牌特殊样式
+
+  层级：ConstraintLayout → TabLayout + RecyclerView + 状态页容器
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_page"
+    android:fitsSystemWindows="true">
+
+    <!-- 顶部标题 -->
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tv_rank_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_large"
+        android:layout_marginTop="@dimen/spacing_large"
+        android:text="@string/rank_title"
+        android:textColor="@color/text_primary"
+        android:textSize="@dimen/text_size_title"
+        android:textStyle="bold"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- 榜单类型 Tab（日/周/月） -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tl_rank_type"
+        android:layout_width="0dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/spacing_medium"
+        app:tabMode="fixed"
+        app:tabGravity="fill"
+        app:tabIndicatorColor="@color/color_primary"
+        app:tabIndicatorHeight="2dp"
+        app:tabSelectedTextColor="@color/color_primary"
+        app:tabTextColor="@color/text_secondary"
+        app:tabTextAppearance="@style/RankTabText"
+        app:layout_constraintTop_toBottomOf="@id/tv_rank_title"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- 排行榜列表 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_rank_list"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/spacing_small"
+        android:paddingBottom="@dimen/spacing_medium"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/tl_rank_type"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- 状态页容器：加载中 / 错误 / 空数据，默认隐藏 -->
+    <FrameLayout
+        android:id="@+id/fl_rank_state_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tl_rank_type"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

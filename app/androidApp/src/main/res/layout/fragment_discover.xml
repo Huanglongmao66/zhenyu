@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  发现页 Fragment 布局（阶段 2 骨架）。
+
+  结构（从上至下）：
+  1. 顶部搜索栏（跳转到找片页，阶段 2-16 细化）
+  2. Banner 轮播（阶段 2-14 实现，当前占位）
+  3. 分类 Tab（TabLayout，横向滚动，8 个分类）
+  4. 视频 Grid 双列卡片列表（RecyclerView + StaggeredGridLayoutManager/GridLayoutManager）
+
+  层级：ConstraintLayout → AppBarLayout(TabLayout + 状态栏占位) + RecyclerView + 状态页容器
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_page"
+    android:fitsSystemWindows="true">
+
+    <!-- 顶部搜索栏（点击跳转找片页搜索） -->
+    <androidx.appcompat.widget.AppCompatTextView
+        android:id="@+id/tv_discover_search_bar"
+        android:layout_width="0dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:layout_marginTop="@dimen/spacing_small"
+        android:background="@drawable/bg_search_bar"
+        android:drawablePadding="@dimen/spacing_small"
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/spacing_medium"
+        android:paddingEnd="@dimen/spacing_medium"
+        android:text="@string/discover_search_hint"
+        android:textColor="@color/text_placeholder"
+        android:textSize="@dimen/text_size_body"
+        app:drawableStartCompat="@drawable/ic_search"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- Banner 轮播容器（阶段 2-14 实现 BannerViewPager） -->
+    <FrameLayout
+        android:id="@+id/fl_discover_banner"
+        android:layout_width="0dp"
+        android:layout_height="160dp"
+        android:layout_marginTop="@dimen/spacing_medium"
+        android:layout_marginStart="@dimen/spacing_medium"
+        android:layout_marginEnd="@dimen/spacing_medium"
+        android:background="@color/bg_card"
+        app:cardCornerRadius="@dimen/corner_card"
+        app:layout_constraintTop_toBottomOf="@id/tv_discover_search_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_launcher_background"
+            android:contentDescription="@string/desc_banner" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="@string/discover_banner_placeholder"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/text_size_caption" />
+    </FrameLayout>
+
+    <!-- 分类 Tab（横向滚动） -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tl_discover_category"
+        android:layout_width="0dp"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/spacing_medium"
+        app:tabMode="scrollable"
+        app:tabGravity="center"
+        app:tabPaddingStart="@dimen/spacing_medium"
+        app:tabPaddingEnd="@dimen/spacing_medium"
+        app:tabIndicatorColor="@color/color_primary"
+        app:tabIndicatorHeight="2dp"
+        app:tabSelectedTextColor="@color/color_primary"
+        app:tabTextColor="@color/text_secondary"
+        app:tabTextAppearance="@style/DiscoverTabText"
+        app:layout_constraintTop_toBottomOf="@id/fl_discover_banner"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- 视频 Grid 双列列表 -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_discover_grid"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingStart="@dimen/spacing_small"
+        android:paddingEnd="@dimen/spacing_small"
+        android:paddingBottom="@dimen/spacing_medium"
+        android:scrollbars="none"
+        app:layout_constraintTop_toBottomOf="@id/tl_discover_category"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!-- 状态页容器：加载中 / 错误 / 空数据，默认隐藏 -->
+    <FrameLayout
+        android:id="@+id/fl_discover_state_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tl_discover_category"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

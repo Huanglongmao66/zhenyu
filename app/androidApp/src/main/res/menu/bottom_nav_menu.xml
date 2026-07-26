@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  底部导航菜单：5 大主页 Tab。
+  图标着色由 res/color/bottom_nav_colors.xml 控制（选中主色，未选灰色）。
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 首页（短视频 Feed） -->
+    <item
+        android:id="@+id/tab_home"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/tab_home" />
+
+    <!-- 发现页 -->
+    <item
+        android:id="@+id/tab_discover"
+        android:icon="@drawable/ic_nav_discover"
+        android:title="@string/tab_discover" />
+
+    <!-- 排行榜 -->
+    <item
+        android:id="@+id/tab_rank"
+        android:icon="@drawable/ic_nav_rank"
+        android:title="@string/tab_rank" />
+
+    <!-- 找片 -->
+    <item
+        android:id="@+id/tab_search"
+        android:icon="@drawable/ic_nav_search"
+        android:title="@string/tab_search" />
+
+    <!-- 我的 -->
+    <item
+        android:id="@+id/tab_mine"
+        android:icon="@drawable/ic_nav_mine"
+        android:title="@string/tab_mine" />
+
+</menu>

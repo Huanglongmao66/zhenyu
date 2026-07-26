@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  找片页 Fragment 布局（阶段 2 骨架）。
+
+  结构（从上至下，整体可滚动）：
+  1. 顶部搜索栏（可输入搜索，返回键退出）
+  2. 热门搜索标签（流式布局）
+  3. 全部分类（横向滚动分类列表）
+  4. 多个推荐分区（标题 + 横向视频卡片列表）
+
+  注意：严禁竖向 RecyclerView 嵌套横向 RecyclerView，
+  采用 NestedScrollView 承载所有分区，每个分区使用独立的横向 RecyclerView。
+-->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_page"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- 顶部搜索栏 -->
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/ll_search_bar"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="@dimen/spacing_medium"
+            android:layout_marginEnd="@dimen/spacing_medium"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:background="@drawable/bg_search_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/spacing_medium"
+            android:paddingEnd="@dimen/spacing_medium"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_search"
+                android:contentDescription="@string/desc_search" />
+
+            <androidx.appcompat.widget.AppCompatEditText
+                android:id="@+id/et_search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/spacing_small"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_hint"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_placeholder"
+                android:textSize="@dimen/text_size_body" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+        <!-- 热门搜索标题 -->
+        <TextView
+            android:id="@+id/tv_hot_search_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_large"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:text="@string/search_hot_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_size_body"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/ll_search_bar"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- 热门搜索标签容器（流式布局，阶段 2 骨架占位） -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/cg_hot_search"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_medium"
+            android:layout_marginEnd="@dimen/spacing_medium"
+            android:layout_marginTop="@dimen/spacing_small"
+            app:chipSpacingHorizontal="@dimen/spacing_small"
+            app:chipSpacingVertical="@dimen/spacing_small"
+            app:layout_constraintTop_toBottomOf="@id/tv_hot_search_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- 全部分类标题 -->
+        <TextView
+            android:id="@+id/tv_category_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_large"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:text="@string/search_category_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_size_body"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/cg_hot_search"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- 分类横向列表 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_search_categories"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/spacing_medium"
+            android:paddingEnd="@dimen/spacing_medium"
+            android:scrollbars="none"
+            app:layout_constraintTop_toBottomOf="@id/tv_category_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- 猜你喜欢标题 -->
+        <TextView
+            android:id="@+id/tv_recommend_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/spacing_large"
+            android:layout_marginTop="@dimen/spacing_large"
+            android:text="@string/search_recommend_title"
+            android:textColor="@color/text_primary"
+            android:textSize="@dimen/text_size_body"
+            android:textStyle="bold"
+            app:layout_constraintTop_toBottomOf="@id/rv_search_categories"
+            app:layout_constraintStart_toStartOf="parent" />
+
+        <!-- 猜你喜欢横向列表 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_search_recommend"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spacing_small"
+            android:layout_marginBottom="@dimen/spacing_large"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/spacing_medium"
+            android:paddingEnd="@dimen/spacing_medium"
+            android:scrollbars="none"
+            app:layout_constraintTop_toBottomOf="@id/tv_recommend_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.core.widget.NestedScrollView>

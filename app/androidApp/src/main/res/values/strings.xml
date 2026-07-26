@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">震宇视频</string>
+
+    <!-- ========== 底部导航 ========== -->
+    <string name="tab_home">首页</string>
+    <string name="tab_discover">发现</string>
+    <string name="tab_rank">排行榜</string>
+    <string name="tab_search">找片</string>
+    <string name="tab_mine">我的</string>
+
+    <!-- ========== 播放器 ========== -->
+    <string name="player_loading">加载中…</string>
+    <string name="player_buffering">缓冲中…</string>
+    <string name="player_error">视频资源失效</string>
+    <string name="player_retry">重试</string>
+    <string name="player_no_network">无网络连接</string>
+    <string name="player_network_error">网络异常，点击重试</string>
+
+    <!-- ========== 状态页 ========== -->
+    <string name="state_empty">暂无数据</string>
+    <string name="state_error">加载失败</string>
+
+    <!-- ========== 权限 ========== -->
+    <string name="permission_storage_title">存储权限</string>
+    <string name="permission_storage_msg">需要存储权限以缓存视频，支持离线播放</string>
+    <string name="permission_background_title">后台播放权限</string>
+    <string name="permission_background_msg">需要后台播放权限以在切换应用时继续播放音频</string>
+
+    <!-- ========== 网络 ========== -->
+    <string name="network_mobile_warning">当前使用流量，是否继续播放？</string>
+    <string name="network_continue">继续播放</string>
+    <string name="network_pause">暂停</string>
+
+    <!-- ========== 我的页 ========== -->
+    <string name="mine_default_nickname">震宇视频用户</string>
+    <string name="mine_default_bio">这个人很懒，什么都没留下~</string>
+    <string name="mine_stat_likes">获赞</string>
+    <string name="mine_stat_likes_default">0</string>
+    <string name="mine_stat_following">关注</string>
+    <string name="mine_stat_following_default">0</string>
+    <string name="mine_stat_followers">粉丝</string>
+    <string name="mine_stat_followers_default">0</string>
+    <string name="mine_tab_works">作品</string>
+    <string name="mine_tab_favorite">收藏</string>
+    <string name="mine_tab_like">喜欢</string>
+    <string name="desc_mine_bg">个人主页背景</string>
+    <string name="desc_mine_avatar">用户头像</string>
+
+    <!-- ========== 找片页 ========== -->
+    <string name="search_hint">搜索视频、作者、标签</string>
+    <string name="search_hot_title">热门搜索</string>
+    <string name="search_category_title">全部分类</string>
+    <string name="search_recommend_title">猜你喜欢</string>
+    <string name="desc_search">搜索</string>
+
+    <!-- ========== 排行榜 ========== -->
+    <string name="rank_title">排行榜</string>
+    <string name="rank_tab_day">日榜</string>
+    <string name="rank_tab_week">周榜</string>
+    <string name="rank_tab_month">月榜</string>
+
+    <!-- ========== 发现页 ========== -->
+    <string name="discover_search_hint">搜索你想看的视频</string>
+    <string name="discover_banner_placeholder">Banner 轮播占位</string>
+    <string name="desc_banner">Banner 轮播图</string>
+
+    <!-- ========== 内容描述（无障碍） ========== -->
+    <string name="desc_video_cover">视频封面</string>
+    <string name="desc_video_avatar">作者头像</string>
+</resources>

@@ -1,0 +1,84 @@
+package com.zhenyu.video
+
+import android.app.Application
+import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.core.log.ReleaseTree
+import com.zhenyu.video.network.HttpClient
+import com.zhenyu.video.network.MockSignKeyProvider
+import com.zhenyu.video.network.MockTokenProvider
+import com.zhenyu.video.network.NetworkMonitor
+import com.zhenyu.video.storage.StorageHolder
+import timber.log.Timber
+
+/**
+ * 全局 Application 类。
+ *
+ * 负责：
+ * - 初始化日志框架（Timber）：
+ *   - Debug 构建：种植 [Timber.DebugTree]，开启详细日志（含调用栈）。
+ *   - Release 构建：种植 [ReleaseTree]，仅 WARN/ERROR，并脱敏敏感字段（密钥/Token/视频地址/手机号）。
+ * - 初始化 DataStore（密钥缓存/历史搜索/播放记忆/用户偏好）。
+ * - 初始化网络监听（[NetworkMonitor]）。
+ * - 后续阶段将在此初始化 OkHttp、密钥管理等全局单例。
+ *
+ * 在 [AndroidManifest.xml] 中通过 `android:name=".App"` 注册。
+ *
+ * @see AppConstants.DEBUG 全局调试开关
+ * @see ReleaseTree Release 脱敏 Tree
+ * @see NetworkMonitor 网络状态监听器
+ */
+class App : Application() {
+
+    /** 网络状态监听器（全局单例）。 */
+    lateinit var networkMonitor: NetworkMonitor
+        private set
+
+    /**
+     * 应用启动入口，初始化全局组件。
+     *
+     * 注意：禁止在此方法中执行耗时操作，避免影响冷启动速度。
+     * 步骤1：初始化 Timber 日志（按构建类型种植不同 Tree）。
+     * 步骤2：初始化 DataStore（密钥缓存/历史搜索/播放记忆/用户偏好）。
+     * 步骤3：初始化网络监听（注册 ConnectivityManager 回调）。
+     * 步骤4：初始化 OkHttp 客户端（注入 Token/签名提供者，阶段 2+ 替换 mock）。
+     * 步骤5：后续阶段补充密钥管理初始化。
+     */
+    override fun onCreate() {
+        super.onCreate()
+
+        // 步骤1：初始化 Timber 日志
+        if (AppConstants.DEBUG) {
+            // Debug 构建：开启详细日志，打印调用栈
+            Timber.plant(Timber.DebugTree())
+        } else {
+            // Release 构建：脱敏日志，仅 WARN/ERROR
+            // 避坑：禁止在 Release 种植 DebugTree，会泄露密钥/视频地址/隐私信息
+            Timber.plant(ReleaseTree())
+        }
+
+        // 步骤2：初始化 DataStore（密钥缓存/历史搜索/播放记忆/用户偏好）
+        StorageHolder.init(this)
+
+        // 步骤3：初始化网络监听（注册 ConnectivityManager 回调，UI/Repository 订阅 networkStatus）
+        networkMonitor = NetworkMonitor(this).also { it.start() }
+
+        // 步骤4：初始化 OkHttp 客户端（首期 mock Token/签名，阶段 2+ 替换为账户/密钥模块）
+        HttpClient.init(MockTokenProvider(), MockSignKeyProvider())
+
+        // 步骤5：后续阶段接入
+        // TODO(T2-1): 初始化 PlayerManager
+    }
+
+    /**
+     * 应用终止时注销网络监听，避免回调泄漏。
+     *
+     * 注意：Android 不保证调用 [onTerminate]（仅模拟器可靠），
+     * 真机进程被杀时直接退出，无需手动注销（进程级资源）。
+     */
+    override fun onTerminate() {
+        super.onTerminate()
+        if (::networkMonitor.isInitialized) {
+            networkMonitor.stop()
+        }
+    }
+}

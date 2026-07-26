@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========== 核心主题色（暗色模式与亮色一致） ========== -->
+    <color name="color_primary">#FF1677FF</color>
+    <color name="color_primary_light">#FF4096FF</color>
+    <color name="color_primary_dark">#FF0E5ECC</color>
+
+    <!-- ========== 播放器专属色值（暗色模式与亮色一致） ========== -->
+    <color name="player_background">#FF000000</color>
+    <color name="player_controller_bg">#CC000000</color>
+    <color name="player_progress_played">#FF1677FF</color>
+    <color name="player_progress_buffered">#80FFFFFF</color>
+    <color name="player_progress_bg">#33FFFFFF</color>
+    <color name="player_gesture_bg">#99000000</color>
+
+    <!-- ========== 弹幕色值（暗色模式与亮色一致） ========== -->
+    <color name="danmaku_white">#FFFFFFFF</color>
+    <color name="danmaku_yellow">#FFFFDD00</color>
+    <color name="danmaku_red">#FFFF5555</color>
+    <color name="danmaku_green">#FF55FF55</color>
+    <color name="danmaku_blue">#FF55AAFF</color>
+    <color name="danmaku_stroke">#33000000</color>
+
+    <!-- ========== 文字颜色（暗色模式） ========== -->
+    <!-- 一级文字 -->
+    <color name="text_primary">#FFFFFFFF</color>
+    <!-- 二级文字 -->
+    <color name="text_secondary">#FFC9CDD4</color>
+    <!-- 占位文字 -->
+    <color name="text_placeholder">#FF86909C</color>
+
+    <!-- ========== 状态提示色（暗色模式与亮色一致） ========== -->
+    <color name="state_success">#FF52C41A</color>
+    <color name="state_warning">#FFFAAD14</color>
+    <color name="state_error">#FFF53F3F</color>
+    <color name="state_info">#FF1677FF</color>
+
+    <!-- ========== 背景、分割线（暗色模式） ========== -->
+    <!-- 页面背景 -->
+    <color name="bg_page">#FF0A0A0A</color>
+    <!-- 卡片背景 -->
+    <color name="bg_card">#FF1A1A1A</color>
+    <!-- 分割线 -->
+    <color name="divider">#FF292929</color>
+
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

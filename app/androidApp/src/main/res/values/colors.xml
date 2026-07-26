@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ========== 核心主题色 ========== -->
+    <!-- 主色：播放按钮、选中状态、进度条 -->
+    <color name="color_primary">#FF1677FF</color>
+    <!-- 主色浅色：按钮按压、次要选中 -->
+    <color name="color_primary_light">#FF4096FF</color>
+    <!-- 主色深色：高亮强调、重点按钮 -->
+    <color name="color_primary_dark">#FF0E5ECC</color>
+
+    <!-- ========== 播放器专属色值 ========== -->
+    <!-- 视频背景色 -->
+    <color name="player_background">#FF000000</color>
+    <!-- 控制栏背景色（80% 透明黑） -->
+    <color name="player_controller_bg">#CC000000</color>
+    <!-- 播放进度条 -->
+    <color name="player_progress_played">#FF1677FF</color>
+    <!-- 缓存进度条（50% 透明白） -->
+    <color name="player_progress_buffered">#80FFFFFF</color>
+    <!-- 进度条底色（20% 透明白） -->
+    <color name="player_progress_bg">#33FFFFFF</color>
+    <!-- 手势调节浮窗背景 -->
+    <color name="player_gesture_bg">#99000000</color>
+
+    <!-- ========== 弹幕色值 ========== -->
+    <!-- 弹幕默认白色 -->
+    <color name="danmaku_white">#FFFFFFFF</color>
+    <!-- 弹幕可选：黄 -->
+    <color name="danmaku_yellow">#FFFFDD00</color>
+    <!-- 弹幕可选：红 -->
+    <color name="danmaku_red">#FFFF5555</color>
+    <!-- 弹幕可选：绿 -->
+    <color name="danmaku_green">#FF55FF55</color>
+    <!-- 弹幕可选：蓝 -->
+    <color name="danmaku_blue">#FF55AAFF</color>
+    <!-- 弹幕描边色 -->
+    <color name="danmaku_stroke">#33000000</color>
+
+    <!-- ========== 文字颜色（亮色模式） ========== -->
+    <!-- 一级文字 -->
+    <color name="text_primary">#FF1D2129</color>
+    <!-- 二级文字 -->
+    <color name="text_secondary">#FF4E5969</color>
+    <!-- 占位文字 -->
+    <color name="text_placeholder">#FF86909C</color>
+
+    <!-- ========== 状态提示色 ========== -->
+    <!-- 成功 -->
+    <color name="state_success">#FF52C41A</color>
+    <!-- 警告 -->
+    <color name="state_warning">#FFFAAD14</color>
+    <!-- 错误 -->
+    <color name="state_error">#FFF53F3F</color>
+    <!-- 提示 -->
+    <color name="state_info">#FF1677FF</color>
+
+    <!-- ========== 背景、分割线（亮色模式） ========== -->
+    <!-- 页面背景 -->
+    <color name="bg_page">#FFFFFFFF</color>
+    <!-- 卡片背景 -->
+    <color name="bg_card">#FFF5F7FA</color>
+    <!-- 分割线 -->
+    <color name="divider">#FFE5E6EB</color>
+    <!-- 时长标签背景（80% 透明黑） -->
+    <color name="bg_duration_tag">#CC000000</color>
+    <!-- 时长标签文字色 -->
+    <color name="text_duration_tag">#FFFFFFFF</color>
+
+    <!-- ========== 通用黑白色 ========== -->
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+
+    <!-- ========== 排行榜金银铜色 ========== -->
+    <!-- 金牌：金色 -->
+    <color name="rank_gold">#FFFFD700</color>
+    <!-- 银牌：银色 -->
+    <color name="rank_silver">#FFC0C0C0</color>
+    <!-- 铜牌：铜色 -->
+    <color name="rank_bronze">#FFCD7F32</color>
+</resources>
