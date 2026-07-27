@@ -147,3 +147,31 @@ data class ApiResponse<T>(
     @SerialName("msg") val msg: String = "",
     @SerialName("data") val data: T? = null
 )
+
+/**
+ * AES 密钥下发响应 DTO（T4-2）。
+ *
+ * 服务端动态下发视频分片 AES 密钥与 IV，业务端 24h 过期自动刷新。
+ *
+ * 字段说明：
+ * - [key]/[iv] 使用 Base64 编码传输，避免 JSON 中包含不可见字符。
+ * - [expireAt] 服务端声明的过期时间戳（ms），客户端取 min(服务端过期, 24h) 作为本地过期时间。
+ * - [version] 密钥版本号，用于服务端强制刷新（密钥泄露时全量切换）。
+ *
+ * 安全规范：
+ * - **禁止硬编码**密钥到客户端，必须由服务端动态下发。
+ * - 客户端缓存的密钥需用 Android Keystore 加密存储（阶段 4 强化）。
+ * - 拉取密钥的接口需走 HTTPS + 签名 + Token 鉴权。
+ *
+ * @property key Base64 编码的 AES 密钥（16 字节解码后）
+ * @property iv Base64 编码的 IV（16 字节解码后）
+ * @property expireAt 过期时间戳（ms）
+ * @property version 密钥版本号
+ */
+@Serializable
+data class KeyResponse(
+    @SerialName("key") val key: String = "",
+    @SerialName("iv") val iv: String = "",
+    @SerialName("expire_at") val expireAt: Long = 0L,
+    @SerialName("version") val version: Int = 1
+)

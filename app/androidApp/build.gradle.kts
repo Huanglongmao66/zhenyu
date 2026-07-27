@@ -70,6 +70,8 @@ dependencies {
     implementation(libs.media3.common)
     implementation(libs.media3.datasource.okhttp)
     implementation(libs.media3.datasource)
+    // Media3 Transformer（T4-12 视频裁剪/转码，替代 ffmpeg-kit）
+    implementation(libs.media3.transformer)
 
     // 测试
     testImplementation(libs.junit)

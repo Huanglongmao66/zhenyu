@@ -1,9 +1,11 @@
 package com.zhenyu.video.data.repository
 
+import com.zhenyu.video.core.constants.AppConstants
 import com.zhenyu.video.core.network.ApiResult
 import com.zhenyu.video.core.network.NetworkError
 import com.zhenyu.video.data.mock.MockDataStore
 import com.zhenyu.video.data.model.Category
+import com.zhenyu.video.data.model.KeyResponse
 import com.zhenyu.video.data.model.PageResult
 import com.zhenyu.video.data.model.Video
 import com.zhenyu.video.data.model.VideoDetail
@@ -158,6 +160,33 @@ class VideoRepository : BaseRepository() {
             return mockDelay { MockDataStore.fetchHotSearch() }
         }
         return apiGet(path = "search/hot")
+    }
+
+    /**
+     * 拉取 AES 密钥（T4-2 服务端动态密钥下发接口）。
+     *
+     * 服务端返回 Base64 编码的密钥与 IV，客户端 24h 过期自动刷新。
+     * 接口需走 HTTPS + 签名 + Token 鉴权。
+     *
+     * Mock 模式下返回固定 mock 密钥（仅用于阶段 1-3 单元测试联调），
+     * 阶段 4+ 服务端就绪后将 [NetworkConfig.USE_MOCK] 置 false 自动切换为真实接口。
+     *
+     * @return 密钥响应（Base64 编码的 key/iv + 过期时间 + 版本号）
+     */
+    suspend fun fetchCryptoKey(): ApiResult<KeyResponse> {
+        if (NetworkConfig.USE_MOCK) {
+            // mock 模式：返回固定 mock 密钥，24h 后过期
+            return mockDelay {
+                KeyResponse(
+                    key = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+                    iv = "EBESExQVFhcYGRobHB0eHwICEQkSGRsdHiAhIiMk",
+                    expireAt = System.currentTimeMillis() +
+                        AppConstants.Crypto.KEY_EXPIRE_HOURS * 3600_000L,
+                    version = 1
+                )
+            }
+        }
+        return apiGet(path = "crypto/key")
     }
 
     /**
