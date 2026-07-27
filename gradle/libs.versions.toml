@@ -93,8 +93,8 @@ okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
 okhttp-logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 # Coil 图片加载
 coil = { module = "io.coil-kt:coil", version.ref = "coil" }
-# 弹幕
-danmaku-flame-master = { module = "com.github.ctiao:DanmakuFlameMaster", version.ref = "danmakuFlameMaster" }
+# 弹幕（artifactId 为 dfm，非 DanmakuFlameMaster）
+danmaku-flame-master = { module = "com.github.ctiao:dfm", version.ref = "danmakuFlameMaster" }
 # 日志
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 # 内存泄漏检测（仅 debug，T5-3）
