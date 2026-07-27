@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlinJvm)
     alias(libs.plugins.ktor)
+    alias(libs.plugins.kotlinSerialization)
 }
 
 group = "com.zhenyu.video"
@@ -14,6 +15,13 @@ dependencies {
     implementation(libs.logback)
     implementation(libs.ktor.serverCore)
     implementation(libs.ktor.serverNetty)
+    implementation(libs.ktor.serverContentNegotiation)
+    implementation(libs.ktor.serializationKotlinxJson)
+    implementation(libs.ktor.serverStatusPages)
+    implementation(libs.ktor.serverCors)
+    implementation(libs.ktor.serverDefaultHeaders)
+    implementation(libs.ktor.serverCallLogging)
+    implementation(libs.kotlinxSerializationJson)
     testImplementation(libs.ktor.serverTestHost)
     testImplementation(libs.kotlin.testJunit)
 }
