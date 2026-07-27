@@ -1,7 +1,12 @@
 package com.zhenyu.video.ui.dialog
 
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.zhenyu.video.R
+
 /**
- * 自定义弹窗集合（阶段 2/3 实现入口）。
+ * 自定义弹窗集合（阶段 2/3/5 实现入口）。
  *
  * 集中放置全局通用弹窗，统一风格：居中、圆角、与 APP 主题一致，
  * **禁止系统原生突兀弹窗**。
@@ -25,5 +30,83 @@ object DialogRegistry {
     // TODO(T2-6): 实现 ErrorRetryDialog
     // TODO(T2-9): 实现 SpeedPickerDialog
     // TODO(T2-10): 实现 MobileNetworkDialog
-    // TODO(T5-10): 实现 PermissionDialog
+
+    /**
+     * 显示权限说明对话框（T5-10）。
+     *
+     * 使用 [MaterialAlertDialogBuilder] 构造 Material3 风格圆角居中弹窗，
+     * 自动适配亮色/暗色主题（颜色由 [com.zhenyu.video.R.style.Theme_Zhenyu] 控制）。
+     *
+     * **无强制骚扰**：
+     * - 负向按钮文案统一为"暂不"或"拒绝"，用户取消后不再重复弹（由调用方控制频次）。
+     * - 正向按钮文案根据场景灵活配置（"允许"/"去设置"）。
+     *
+     * @param activity 宿主 Activity
+     * @param titleRes 标题字符串资源
+     * @param messageRes 说明文案字符串资源（必须明确权限用途）
+     * @param positiveRes 正向按钮文案
+     * @param negativeRes 负向按钮文案
+     * @param onPositive 正向按钮点击回调
+     * @param onNegative 负向按钮点击回调（默认空，用户取消即关闭对话框）
+     */
+    fun showPermissionRationaleDialog(
+        activity: AppCompatActivity,
+        @StringRes titleRes: Int,
+        @StringRes messageRes: Int,
+        @StringRes positiveRes: Int,
+        @StringRes negativeRes: Int,
+        onPositive: () -> Unit = {},
+        onNegative: () -> Unit = {}
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(titleRes)
+            .setMessage(messageRes)
+            .setPositiveButton(positiveRes) { dialog, _ ->
+                dialog.dismiss()
+                onPositive()
+            }
+            .setNegativeButton(negativeRes) { dialog, _ ->
+                dialog.dismiss()
+                onNegative()
+            }
+            .setCancelable(true)
+            .show()
+    }
+
+    /**
+     * 显示"权限已被永久拒绝"对话框（T5-10）。
+     *
+     * 用户曾拒绝并勾选"不再询问"后调用，引导用户跳转系统设置页手动开启权限。
+     *
+     * 文案规范：
+     * - 标题使用 [R.string.permission_rationale_title]（"权限说明"）
+     * - 内容使用调用方传入的 [messageRes]（如"通知权限被拒绝后，... 是否前往设置开启？"）
+     * - 正向按钮 [R.string.permission_dialog_positive]（"去设置"）
+     * - 负向按钮 [R.string.permission_dialog_negative]（"暂不"）
+     *
+     * @param activity 宿主 Activity
+     * @param messageRes 引导去设置的文案资源
+     * @param onPositive 用户点击"去设置"回调（应跳转设置页）
+     * @param onNegative 用户点击"暂不"回调
+     */
+    fun showPermissionDeniedForeverDialog(
+        activity: AppCompatActivity,
+        @StringRes messageRes: Int,
+        onPositive: () -> Unit = {},
+        onNegative: () -> Unit = {}
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.permission_rationale_title)
+            .setMessage(messageRes)
+            .setPositiveButton(R.string.permission_dialog_positive) { dialog, _ ->
+                dialog.dismiss()
+                onPositive()
+            }
+            .setNegativeButton(R.string.permission_dialog_negative) { dialog, _ ->
+                dialog.dismiss()
+                onNegative()
+            }
+            .setCancelable(true)
+            .show()
+    }
 }

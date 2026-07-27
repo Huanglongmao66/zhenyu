@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
+import androidx.activity.result.ActivityResultLauncher
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
@@ -20,6 +21,7 @@ import com.zhenyu.video.core.base.BaseActivity
 import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.model.PlayerState
 import com.zhenyu.video.core.network.ApiResult
+import com.zhenyu.video.core.permission.PermissionHelper
 import com.zhenyu.video.data.model.VideoDetail
 import com.zhenyu.video.data.repository.VideoRepository
 import com.zhenyu.video.databinding.ActivityPlayerBinding
@@ -91,6 +93,21 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     private val hideControllerRunnable = Runnable { hideController() }
 
     /**
+     * 通知权限申请 Launcher（T5-10）。
+     *
+     * 使用 `by lazy` 在首次访问时注册 `ActivityResultLauncher`。
+     * 首次访问发生在 [onCreateView]（`onStart` 之前），符合 ActivityResult API 的注册时机要求。
+     *
+     * 用于在 Android 13+ 申请 [android.Manifest.permission.POST_NOTIFICATIONS]，
+     * 配合 [PlaybackService] 后台播放保活通知。
+     */
+    private val notificationPermissionLauncher: ActivityResultLauncher<String> by lazy {
+        PermissionHelper.createPermissionLauncher(this) { granted ->
+            Timber.tag(TAG).d("Notification permission granted=$granted")
+        }
+    }
+
+    /**
      * 提供 ViewBinding 实例。
      *
      * @param inflater 布局加载器
@@ -119,11 +136,36 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
         initStateView()
         observePlayerState()
         loadVideo()
+        ensureNotificationPermission()
 
         // 初始化全屏状态
         isFullScreen = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (isFullScreen) {
             hideSystemBars()
+        }
+    }
+
+    /**
+     * 申请通知权限（T5-10）。
+     *
+     * Android 13+ 后台播放保活服务（[PlaybackService]）需要通知栏控件，在播放前申请：
+     * - 已授权：直通，不弹任何 UI
+     * - 首次申请：弹系统权限对话框
+     * - 曾被拒绝：弹友好说明对话框（[DialogRegistry.showPermissionRationaleDialog]）后申请
+     * - 永久拒绝：引导去设置页
+     *
+     * 未授权时仍可播放，但后台播放时不会显示通知控件（前台服务保活不受影响）。
+     *
+     * @see PermissionHelper.requestNotificationIfNeeded
+     */
+    private fun ensureNotificationPermission() {
+        PermissionHelper.requestNotificationIfNeeded(
+            activity = this,
+            launcher = notificationPermissionLauncher
+        ) { granted ->
+            if (!granted) {
+                Timber.tag(TAG).d("Notification permission denied, background playback notification will not show.")
+            }
         }
     }
 

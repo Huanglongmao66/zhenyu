@@ -25,6 +25,18 @@
     <string name="permission_storage_msg">需要存储权限以缓存视频，支持离线播放</string>
     <string name="permission_background_title">后台播放权限</string>
     <string name="permission_background_msg">需要后台播放权限以在切换应用时继续播放音频</string>
+    <string name="permission_notification_title">通知权限</string>
+    <string name="permission_notification_msg">需要通知权限以在后台播放时显示播放控制通知，便于快速回到播放页</string>
+    <string name="permission_notification_rationale">通知权限被拒绝后，后台播放时将无法显示控制通知。是否前往设置开启？</string>
+    <string name="permission_overlay_title">悬浮窗权限</string>
+    <string name="permission_overlay_msg">需要悬浮窗权限以在其他应用上方显示迷你播放器</string>
+    <string name="permission_overlay_rationale">悬浮窗权限被拒绝后，将无法显示迷你播放器。是否前往设置开启？</string>
+    <string name="permission_dialog_positive">去设置</string>
+    <string name="permission_dialog_negative">暂不</string>
+    <string name="permission_dialog_grant">允许</string>
+    <string name="permission_dialog_dismiss">拒绝</string>
+    <string name="permission_denied_forever_msg">权限已被永久拒绝，请前往「设置 → 应用 → 震宇视频 → 权限」手动开启</string>
+    <string name="permission_rationale_title">权限说明</string>
 
     <!-- ========== 网络 ========== -->
     <string name="network_mobile_warning">当前使用流量，是否继续播放？</string>

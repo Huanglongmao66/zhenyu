@@ -207,7 +207,7 @@ object AppConstants {
     /**
      * 机型适配常量。
      *
-     * 涵盖低端机 CPU 核心数阈值、分区存储适配版本、后台播放权限适配版本。
+     * 涵盖低端机 CPU 核心数阈值、分区存储适配版本、后台播放权限适配版本、通知权限适配版本。
      */
     object Device {
         /** 低端机 CPU 核心数阈值（单位：核，≤此值判定为低端机）。 */
@@ -218,6 +218,9 @@ object AppConstants {
 
         /** 后台播放权限适配版本（Android 12.0，[Build.VERSION_CODES.S]）。 */
         const val BACKGROUND_PLAY_VERSION: Int = 31
+
+        /** 通知运行时权限适配版本（Android 13.0，[android.os.Build.VERSION_CODES.TIRAMISU]）。 */
+        const val POST_NOTIFICATIONS_VERSION: Int = 33
     }
 
     /**
