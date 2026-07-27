@@ -102,7 +102,9 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // T5-11：启用 R8 混淆 + 资源压缩（详见 proguard-rules.pro）
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
