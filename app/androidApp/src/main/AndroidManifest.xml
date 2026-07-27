@@ -7,12 +7,24 @@
     <!-- 前台服务权限（下载保活） -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!--
+      分区存储适配（T5-6）：
+      - targetSdk 30+ 强制启用分区存储，App 私有目录（cacheDir / filesDir / getExternalFilesDir）
+        无需任何存储权限即可访问。
+      - WRITE_EXTERNAL_STORAGE 在 targetSdk 30+ 上完全无效，故不声明。
+      - 仅在 Android 9 及以下需通过 MediaStore 写公共 Movies 时才需要
+        WRITE_EXTERNAL_STORAGE，本工程默认走 App 私有存储，不声明该权限。
+      - 如未来需"保存到相册"功能在 Android 9 及以下设备上工作，再按需补充：
+          <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+              android:maxSdkVersion="28" />
+    -->
 
     <application
         android:name=".App"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:requestLegacyExternalStorage="false"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Zhenyu"
@@ -52,6 +64,23 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+
+        <!--
+          FileProvider（T5-6 分区存储适配）：
+          - 用于将 App 私有目录文件通过 content:// URI 分享给其他 App
+            （如系统分享面板、第三方播放器播放转码后的视频）。
+          - 直接 file:// URI 在 Android 7.0+ 会触发 FileUriExposedException。
+          - 路径映射见 res/xml/file_paths.xml。
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

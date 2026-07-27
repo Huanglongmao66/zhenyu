@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileProvider 路径映射（T5-6 分区存储适配）。
+
+  定义 App 私有目录中可通过 content:// URI 分享给其他 App 的子目录。
+  仅暴露必要的临时输出目录（转码视频、帧截图），不暴露完整 cacheDir。
+
+  - cache-path：对应 context.cacheDir 下的子目录
+  - files-path：对应 context.filesDir 下的子目录
+  - external-files-path：对应 context.getExternalFilesDir() 下的子目录
+  - external-cache-path：对应 context.getExternalCacheDir() 下的子目录
+-->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 转码临时视频：cacheDir/transcoded/ -->
+    <cache-path
+        name="transcoded"
+        path="transcoded/" />
+
+    <!-- 视频帧截图临时：cacheDir/frames/ -->
+    <cache-path
+        name="frames"
+        path="frames/" />
+
+    <!-- 下载分片：cacheDir/download/（一般不需要分享，保留映射以备调试） -->
+    <cache-path
+        name="downloads"
+        path="download/" />
+
+    <!-- 媒体缓存：cacheDir/media/（一般不需要分享，保留映射以备调试） -->
+    <cache-path
+        name="media_cache"
+        path="media/" />
+
+    <!-- 持久化用户视频：getExternalFilesDir/Movies/zhenyu/ -->
+    <external-files-path
+        name="user_movies"
+        path="Movies/zhenyu/" />
+
+</paths>

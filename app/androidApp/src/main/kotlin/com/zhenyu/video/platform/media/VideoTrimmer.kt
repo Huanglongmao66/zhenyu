@@ -10,6 +10,7 @@ import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import com.zhenyu.video.core.debug.AppRefWatcher
+import com.zhenyu.video.core.storage.ScopedStorageHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -29,7 +30,7 @@ import kotlin.coroutines.resumeWithException
  * **设计要点**：
  * - 所有方法在 `Dispatchers.IO` 子线程执行，禁止主线程调用。
  * - 转码结果返回密封状态类（[TrimResult]），统一成功/失败/取消语义。
- * - 临时文件落盘临时目录，调用方负责清理。
+ * - 临时文件落盘 [ScopedStorageHelper.getTranscodedDir]（App 私有，分区存储适配 T5-6）。
  * - Transformer 资源随 [Transformer.cancel] / [Transformer.release] 释放，防 OOM。
  *
  * **降级链路集成**：
@@ -47,13 +48,11 @@ import kotlin.coroutines.resumeWithException
  *
  * @see Transformer Media3 转码核心
  * @see PlaybackFallback 播放降级链路
+ * @see ScopedStorageHelper 分区存储适配统一入口
  */
 object VideoTrimmer {
 
     private const val TAG = "ZyVideoTrimmer"
-
-    /** 临时输出目录名。 */
-    private const val OUTPUT_DIR = "transcoded"
 
     /**
      * 裁剪结果密封状态类（成功 / 失败 / 取消）。
@@ -98,7 +97,7 @@ object VideoTrimmer {
         if (startMs < 0 || endMs <= startMs) {
             return@withContext TrimResult.Error(4001, "起止时间非法: start=$startMs, end=$endMs")
         }
-        val outputFile = createOutputFile(context, "trim")
+        val outputFile = ScopedStorageHelper.createTranscodedFile(context, "trim")
         val mediaItem = MediaItem.Builder()
             .setUri(sourceUri)
             .setClippingConfiguration(
@@ -143,7 +142,7 @@ object VideoTrimmer {
         context: Context,
         sourceUri: Uri
     ): TrimResult = withContext(Dispatchers.IO) {
-        val outputFile = createOutputFile(context, "transcoded")
+        val outputFile = ScopedStorageHelper.createTranscodedFile(context, "transcoded")
         val mediaItem = MediaItem.Builder()
             .setUri(sourceUri)
             .build()
@@ -176,23 +175,16 @@ object VideoTrimmer {
     }
 
     /**
-     * 清理临时转码目录（T5-3 资源释放审计）。
+     * 清理临时转码目录（T5-3 资源释放审计 + T5-6 分区存储路径统一）。
      *
-     * 转码产生的临时 MP4 文件落盘 `cacheDir/transcoded/`，应在播放结束后清理，
-     * 避免磁盘占用无限增长导致 OOM 或存储满。
+     * 转码产生的临时 MP4 文件落盘 [ScopedStorageHelper.getTranscodedDir]
+     * （即 `cacheDir/transcoded/`），应在播放结束后清理，避免磁盘占用无限增长。
      *
      * @param context 上下文
      * @return 清理的文件数量
      */
     fun cleanupTempFiles(context: Context): Int {
-        val dir = File(context.cacheDir, OUTPUT_DIR)
-        if (!dir.exists()) return 0
-        var count = 0
-        dir.listFiles()?.forEach { file ->
-            if (file.delete()) count++
-        }
-        AppRefWatcher.auditResourceRelease("VideoTrimmer.cleanupTempFiles", "deleted=$count")
-        return count
+        return ScopedStorageHelper.cleanupTranscodedDir(context)
     }
 
     /**
@@ -203,14 +195,6 @@ object VideoTrimmer {
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setAudioMimeType(MimeTypes.AUDIO_AAC)
             .build()
-    }
-
-    /**
-     * 创建临时输出文件。
-     */
-    private fun createOutputFile(context: Context, prefix: String): File {
-        val dir = File(context.cacheDir, OUTPUT_DIR).apply { mkdirs() }
-        return File(dir, "${prefix}_${System.currentTimeMillis()}.mp4")
     }
 
     /**

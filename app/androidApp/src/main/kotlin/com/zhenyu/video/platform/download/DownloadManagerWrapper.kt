@@ -11,34 +11,36 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadRequest
 import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.core.storage.ScopedStorageHelper
 import timber.log.Timber
-import java.io.File
 import java.util.concurrent.Executors
 
 /**
  * Media3 DownloadManager 包装器（单例）。
- * 
+ *
  * 管理：
  * - SimpleCache：离线缓存目录，LRU 淘汰策略
  * - DownloadManager：下载队列管理，断点续传
  * - CacheDataSource.Factory：播放时优先读缓存
- * 
+ *
  * 缓存策略：
  * - 上限 5GB，阈值 4.5GB 自动清理最旧缓存
- * - 下载目录：app cacheDir/download/
- * - 缓存目录：app cacheDir/media/
+ * - 下载目录：`cacheDir/download/`（App 私有，分区存储适配 T5-6）
+ * - 缓存目录：`cacheDir/media/`（App 私有，分区存储适配 T5-6）
+ *
+ * **分区存储适配（T5-6）**：
+ * - 全部路径经 [ScopedStorageHelper] 统一获取，确保 App 私有存储合规。
+ * - 无需任何存储权限（`READ/WRITE_EXTERNAL_STORAGE` 在 targetSdk 30+ 完全无效）。
+ *
+ * @see ScopedStorageHelper 分区存储适配统一入口
  */
 object DownloadManagerWrapper {
 
     private const val TAG = "ZyDownload"
-    
-    /** 缓存目录名。 */
-    private const val DOWNLOAD_DIR = "download"
-    private const val CACHE_DIR = "media"
-    
+
     /** 缓存上限 5GB。 */
     private const val MAX_CACHE_BYTES = 5L * 1024 * 1024 * 1024
-    
+
     /** 自动清理阈值 4.5GB。 */
     private const val CLEAN_THRESHOLD_BYTES = 4500L * 1024 * 1024
 
@@ -53,30 +55,28 @@ object DownloadManagerWrapper {
         if (downloadManager == null) {
             val appContext = context.applicationContext
             val dbProvider = StandaloneDatabaseProvider(appContext)
-            
-            // 下载目录
-            val downloadDir = File(appContext.cacheDir, DOWNLOAD_DIR)
-            if (!downloadDir.exists()) downloadDir.mkdirs()
-            
-            // 缓存目录（LRU 淘汰）
-            val cacheDir = File(appContext.cacheDir, CACHE_DIR)
-            if (!cacheDir.exists()) cacheDir.mkdirs()
-            
+
+            // 下载目录（App 私有 cacheDir/download/，分区存储适配 T5-6）
+            val downloadDir = ScopedStorageHelper.getDownloadDir(appContext)
+
+            // 缓存目录（App 私有 cacheDir/media/，分区存储适配 T5-6）
+            val cacheDir = ScopedStorageHelper.getMediaCacheDir(appContext)
+
             val evictor = LeastRecentlyUsedCacheEvictor(MAX_CACHE_BYTES)
             cache = SimpleCache(cacheDir, evictor, StandaloneDatabaseProvider(appContext))
-            
+
             // HTTP 数据源
             val httpFactory = DefaultHttpDataSource.Factory()
                 .setUserAgent("zhenyu/1.0")
                 .setConnectTimeoutMs(30_000)
                 .setReadTimeoutMs(30_000)
-            
+
             // 缓存数据源工厂（播放时优先读缓存）
             val cacheFactory = CacheDataSource.Factory()
                 .setCache(cache!!)
                 .setUpstreamDataSourceFactory(httpFactory)
                 .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
-            
+
             // DownloadManager（直接构造，非 Builder）
             downloadManager = DownloadManager(
                 appContext,
@@ -85,10 +85,10 @@ object DownloadManagerWrapper {
                 httpFactory,
                 Executors.newFixedThreadPool(2)
             )
-            
+
             // 检查缓存阈值
             checkCacheSize()
-            
+
             Timber.tag(TAG).d("DownloadManager initialized. Cache dir: ${cacheDir.absolutePath}")
         }
         return downloadManager!!
@@ -160,7 +160,7 @@ object DownloadManagerWrapper {
      */
     fun clearAllCache(context: Context) {
         getCache(context).release()
-        val cacheDir = File(context.cacheDir, CACHE_DIR)
+        val cacheDir = ScopedStorageHelper.getMediaCacheDir(context)
         cacheDir.deleteRecursively()
         cacheDir.mkdirs()
         cache = null
