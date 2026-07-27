@@ -8,36 +8,15 @@ Task 'iosSimulatorArm64Test' for target 'ios_simulator_arm64' cannot run on the 
 Reason: simulator tests require macOS
 Solution: To suppress this warning, add 'kotlin.native.ignoreDisabledTargets=true' to gradle.properties.
 
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1785141141264.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1785141734601.json
 
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Configuration cache state could not be cached: field `compileTimeDependencies` of task `:app:androidApp:dataBindingMergeDependencyArtifactsDebug` of type `com.android.build.gradle.internal.tasks.databinding.DataBindingMergeDependencyArtifactsTask`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection'
-> Could not resolve all files for configuration ':app:androidApp:debugCompileClasspath'.
-   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
-      > Could not find com.github.ctiao:DanmakuFlameMaster:0.9.25.
-        Searched in the following locations:
-          - https://dl.google.com/dl/android/maven2/com/github/ctiao/DanmakuFlameMaster/0.9.25/DanmakuFlameMaster-0.9.25.pom
-          - https://repo.maven.apache.org/maven2/com/github/ctiao/DanmakuFlameMaster/0.9.25/DanmakuFlameMaster-0.9.25.pom
-          - https://jitpack.io/com/github/ctiao/DanmakuFlameMaster/0.9.25/DanmakuFlameMaster-0.9.25.pom
-        Required by:
-            project ':app:androidApp'
-
-* Try:
-> The project declares repositories, effectively ignoring the repositories you have declared in the settings.
-   To determine how project repositories are declared, configure your build to fail on project repositories.
-   For more information, please refer to https://docs.gradle.org/9.6.1/userguide/declaring_repositories.html#sub:fail_build_on_project_repositories in the Gradle documentation.
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
 1 problem was found storing the configuration cache.
 - Task `:app:androidApp:dataBindingMergeDependencyArtifactsDebug` of type `com.android.build.gradle.internal.tasks.databinding.DataBindingMergeDependencyArtifactsTask`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection'
 
-See the complete report at file:///home/runner/work/zhenyu/zhenyu/build/reports/configuration-cache/5brdn8osrearsckxsdiwh75r0/6l6tjrum1q1r6s0g2hlilwmg6/configuration-cache-report.html
+See the complete report at file:///home/runner/work/zhenyu/zhenyu/build/reports/configuration-cache/mpw5vtiop762qp614j77254a/8bmjjwsnl0lcvdcndnoatyhce/configuration-cache-report.html
 
 [Incubating] Problems report is available at: file:///home/runner/work/zhenyu/zhenyu/build/reports/problems/problems-report.html
-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
@@ -45,7 +24,23 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 Configuration cache entry discarded due to serialization error.
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Configuration cache state could not be cached: field `compileTimeDependencies` of task `:app:androidApp:dataBindingMergeDependencyArtifactsDebug` of type `com.android.build.gradle.internal.tasks.databinding.DataBindingMergeDependencyArtifactsTask`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection'
+> Could not resolve all files for configuration ':app:androidApp:debugCompileClasspath'.
+   > Could not resolve com.github.ctiao:dfm:v0.3.5.
+     Required by:
+         project ':app:androidApp'
+      > Could not resolve com.github.ctiao:dfm:v0.3.5.
+         > Could not get resource 'https://jitpack.io/com/github/ctiao/dfm/v0.3.5/dfm-v0.3.5.pom'.
+            > Could not GET 'https://jitpack.io/com/github/ctiao/dfm/v0.3.5/dfm-v0.3.5.pom'. Received status code 401 from server: Unauthorized
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
 > Get more help at https://help.gradle.org.
 
-BUILD FAILED in 35s
+BUILD FAILED in 21s
 Error: Process completed with exit code 1.
