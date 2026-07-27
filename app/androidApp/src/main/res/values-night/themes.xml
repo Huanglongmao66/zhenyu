@@ -35,6 +35,10 @@
     <style name="Theme.Zhenyu.Player" parent="Theme.Zhenyu">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowNoTitle">true</item>
+        <!--
+          刘海屏/挖孔屏适配（T5-8）：与亮色主题保持一致，横屏沉浸式全屏。
+        -->
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
     </style>
 
 </resources>
