@@ -2,7 +2,7 @@
 
 商用级视频播放 APP — KMP 共享业务层 + Android 原生 UI，覆盖长视频点播 + 抖音式竖屏短视频，含弹幕、缓存、加密、5 大主页（首页/发现/排行榜/找片/我的）。
 
-> 当前状态：**阶段 0 之前（文档与基线）**。工程为 KMP 模板骨架，业务代码尚未开始，等待文档审核通过后进入阶段 0。
+> 当前状态：**阶段 5 收尾中**。T5-1~T5-13 已完成（播放器 UI、动画、内存/性能监控、机型适配、分区存储、后台保活、刘海屏/折叠屏、深色模式、权限 UI、R8 混淆、环境隔离、自动化测试通过），T5-14 Bug 修复与 T5-15 上线验收待完成。
 
 ---
 
@@ -17,17 +17,19 @@
 
 - **Kotlin + Jetpack**：项目基础架构、生命周期管理、状态管理、组件化适配
 - **ExoPlayer（Media3）**：核心播放器内核，流媒体解码、播放控制、自适应码率、离线缓存
-- **FFmpeg**：辅助音视频处理，格式兼容、视频截取、转码、帧提取、异常视频修复
-- **DanmakuFlameMaster**：B 站开源弹幕渲染框架
+- **Media3 Transformer**：替代 FFmpeg，视频裁剪/转码（T4-12）、帧提取（T4-11），复用核心 Media3 依赖无额外体积
+- **DanmakuFlameMaster**：B 站开源弹幕渲染框架（Maven Central `com.github.ctiao:dfm:0.9.25`）
 - **OkHttp**：网络请求、视频分片下载、断点续传、请求拦截
 - **AES 加密**：视频分片加密、本地缓存加密、接口数据加密
 
-### 核心能力（规划）
+### 核心能力（已实现）
 - 长视频：HLS/DASH/MP4/FLV 播放、倍速、记忆播放、断点续传、离线缓存
 - 短视频：上下滑动沉浸式 Feed、3 实例播放器池、秒开、无缝切换
 - 弹幕：开关/透明度/字号/颜色/屏蔽、与播放精准同步
 - 5 大主页：首页 / 发现 / 排行榜 / 找片 / 我的
 - 安全：AES-128-CBC 分片加密、动态密钥、内存解密、防盗录防盗链
+- 性能：帧率监控、卡顿检测、ANR WatchDog、内存泄漏检测（LeakCanary）
+- 适配：分区存储、后台播放保活、刘海屏/挖孔屏/折叠屏、深色/浅色模式、高低端机型降级
 
 ---
 
@@ -121,12 +123,12 @@ Android 端严格遵循原始需求文档的 View 体系规范（XML 布局 + Vi
 ## 六、技术栈
 
 - Kotlin `2.4.10`、AGP `9.0.1`、Kotlinx Coroutines `1.11.0`
-- AndroidX Lifecycle `2.11.0-beta01`、AppCompat `1.7.1`、Core `1.19.0`、Activity `1.13.0`
+- AndroidX Lifecycle `2.11.0-beta01`、AppCompat `1.7.1`、Core `1.15.0`、Activity `1.10.1`
 - Ktor `3.5.1`（Server + Client）、Logback `1.5.38`
 - Android：compileSdk 36 / minSdk 24 / targetSdk 36
-- 已引入：Media3 `1.4.1`（ExoPlayer/HLS/DASH/UI/datasource-okhttp）、OkHttp `4.12.0`、Coil `2.7.0`、Timber `5.0.1`、Jetpack Navigation `2.8.0`、androidx.datastore `1.1.1`、kotlinx-serialization `1.7.3`、Material `1.12.0`、ConstraintLayout `2.1.4`、ViewPager2 `1.1.0`、RecyclerView `1.3.2`
-- 待引入（按阶段）：DanmakuFlameMaster（阶段 3）、FFmpeg 替代方案（阶段 4）、Dokka（API 文档生成）
+- 已引入：Media3 `1.4.1`（ExoPlayer/HLS/DASH/UI/datasource-okhttp/Transformer）、OkHttp `4.12.0`、Coil `2.7.0`、Timber `5.0.1`、Jetpack Navigation `2.8.0`、androidx.datastore `1.1.1`、kotlinx-serialization `1.7.3`、Material `1.12.0`、ConstraintLayout `2.1.4`、ViewPager2 `1.1.0`、RecyclerView `1.3.2`、DanmakuFlameMaster `0.9.25`、LeakCanary `2.14`
 - 依赖统一管理：[gradle/libs.versions.toml](./gradle/libs.versions.toml)
+- CI/CD：[GitHub Actions](.github/workflows/build-apk.yml) 自动构建 Debug/Release APK + 单元测试
 
 > **开发优先级**：以手机端（Android）为主，所有功能/UI/适配/性能优化均以手机端体验为首要目标。
 > **代码注释**：全量 KDoc 注释，接入 Dokka 自动生成 API 文档，详见 [开发文档 §4.2](./docs/开发文档.md)。
