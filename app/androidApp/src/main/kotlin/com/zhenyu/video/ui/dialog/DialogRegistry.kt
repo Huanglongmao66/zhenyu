@@ -29,7 +29,40 @@ object DialogRegistry {
 
     // TODO(T2-6): 实现 ErrorRetryDialog
     // TODO(T2-9): 实现 SpeedPickerDialog
-    // TODO(T2-10): 实现 MobileNetworkDialog
+    // TODO(T2-10): 实现 MobileNetworkDialog（已实现 showMobileNetworkDialog）
+
+    /**
+     * 显示流量播放提示对话框（T5-10）。
+     *
+     * 用户在移动网络下播放视频时弹出，提示可能产生流量费用。
+     *
+     * **无强制阻断**：
+     * - 正向按钮"继续播放"：用户确认后继续播放，不做任何拦截。
+     * - 负向按钮"暂停"：用户取消后暂停播放（而非禁止），用户可随时手动恢复。
+     * - 默认允许继续播放，不强制用户必须选择。
+     *
+     * @param activity 宿主 Activity
+     * @param onContinue 用户点击"继续播放"回调
+     * @param onPause 用户点击"暂停"回调
+     */
+    fun showMobileNetworkDialog(
+        activity: AppCompatActivity,
+        onContinue: () -> Unit = {},
+        onPause: () -> Unit = {}
+    ) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.network_mobile_warning)
+            .setPositiveButton(R.string.network_continue) { dialog, _ ->
+                dialog.dismiss()
+                onContinue()
+            }
+            .setNegativeButton(R.string.network_pause) { dialog, _ ->
+                dialog.dismiss()
+                onPause()
+            }
+            .setCancelable(true)
+            .show()
+    }
 
     /**
      * 显示权限说明对话框（T5-10）。
