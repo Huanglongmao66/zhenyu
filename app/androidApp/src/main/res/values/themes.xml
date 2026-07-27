@@ -38,6 +38,13 @@
     <style name="Theme.Zhenyu.Player" parent="Theme.Zhenyu">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowNoTitle">true</item>
+        <!--
+          刘海屏/挖孔屏适配（T5-8）：
+          - shortEdges：横屏时内容延伸到刘海/挖孔区域，提供沉浸式全屏体验。
+          - API 28+（Android 9+）支持，低版本系统忽略此属性。
+          - 仅播放器页面启用 shortEdges，其他页面保持 default（避免刘海遮挡内容）。
+        -->
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
     </style>
 
 </resources>
