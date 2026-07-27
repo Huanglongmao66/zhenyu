@@ -42,6 +42,21 @@
     <color name="bg_card">#FF1A1A1A</color>
     <!-- 分割线 -->
     <color name="divider">#FF292929</color>
+    <!-- 搜索栏背景（暗色：深灰，与卡片背景区分） -->
+    <color name="bg_search_bar">#FF2A2A2A</color>
+    <!-- 占位图渐变起止色（暗色） -->
+    <color name="placeholder_gradient_edge">#FF292929</color>
+    <!-- 占位图渐变中间色（暗色，与卡片背景一致） -->
+    <color name="placeholder_gradient_center">#FF1A1A1A</color>
+    <!-- 排行榜金银铜底色（暗色与亮色一致，alpha 30%） -->
+    <color name="rank_gold_bg">#33FFD700</color>
+    <color name="rank_silver_bg">#33C0C0C0</color>
+    <color name="rank_bronze_bg">#33CD7F32</color>
+    <!-- 点赞红色（暗色与亮色一致） -->
+    <color name="like_red">#FFFF3B5C</color>
+    <!-- 时长标签（暗色与亮色一致） -->
+    <color name="bg_duration_tag">#CC000000</color>
+    <color name="text_duration_tag">#FFFFFFFF</color>
 
     <color name="white">#FFFFFFFF</color>
     <color name="black">#FF000000</color>

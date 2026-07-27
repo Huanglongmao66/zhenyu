@@ -2,7 +2,7 @@
 <!-- 金牌排名背景：金色圆形 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="#33FFD700" />
+    <solid android:color="@color/rank_gold_bg" />
     <stroke
         android:width="1.5dp"
         android:color="@color/rank_gold" />

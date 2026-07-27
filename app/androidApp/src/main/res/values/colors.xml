@@ -61,6 +61,20 @@
     <color name="bg_card">#FFF5F7FA</color>
     <!-- 分割线 -->
     <color name="divider">#FFE5E6EB</color>
+    <!-- 搜索栏背景（亮色） -->
+    <color name="bg_search_bar">#FFF2F3F5</color>
+    <!-- 占位图渐变起止色（亮色） -->
+    <color name="placeholder_gradient_edge">#FFE5E6EB</color>
+    <!-- 占位图渐变中间色（亮色，与卡片背景一致） -->
+    <color name="placeholder_gradient_center">#FFF5F7FA</color>
+    <!-- 排行榜金牌底色（带 30% alpha） -->
+    <color name="rank_gold_bg">#33FFD700</color>
+    <!-- 排行榜银牌底色（带 30% alpha） -->
+    <color name="rank_silver_bg">#33C0C0C0</color>
+    <!-- 排行榜铜牌底色（带 30% alpha） -->
+    <color name="rank_bronze_bg">#33CD7F32</color>
+    <!-- 点赞红色（亮暗一致） -->
+    <color name="like_red">#FFFF3B5C</color>
     <!-- 时长标签背景（80% 透明黑） -->
     <color name="bg_duration_tag">#CC000000</color>
     <!-- 时长标签文字色 -->

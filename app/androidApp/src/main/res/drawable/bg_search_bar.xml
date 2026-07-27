@@ -2,6 +2,6 @@
 <!-- 搜索栏背景：圆角矩形 + 浅灰底色 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#F2F3F5" />
+    <solid android:color="@color/bg_search_bar" />
     <corners android:radius="18dp" />
 </shape>

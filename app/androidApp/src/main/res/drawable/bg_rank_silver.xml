@@ -2,7 +2,7 @@
 <!-- 银牌排名背景：银色圆形 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="oval">
-    <solid android:color="#33C0C0C0" />
+    <solid android:color="@color/rank_silver_bg" />
     <stroke
         android:width="1.5dp"
         android:color="@color/rank_silver" />
