@@ -4,9 +4,18 @@
     <!-- 网络访问权限（视频播放、数据加载） -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- 前台服务权限（下载保活） -->
+    <!-- 前台服务权限（下载保活 + 后台播放保活） -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!--
+      后台播放保活（T5-7）：
+      - WAKE_LOCK：保持 CPU 运行，避免屏幕熄灭后 Doze 模式导致播放卡顿。
+      - POST_NOTIFICATIONS：Android 13+（API 33+）前台服务通知需运行时申请
+        （详见 T5-10 权限申请 UI），未授权时通知不显示但服务仍可运行。
+    -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!--
       分区存储适配（T5-6）：
       - targetSdk 30+ 强制启用分区存储，App 私有目录（cacheDir / filesDir / getExternalFilesDir）
@@ -64,6 +73,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </service>
+
+        <!--
+          后台播放保活服务（T5-7）：
+          - 用户切后台但视频仍在播放时启动，保活播放进程 + WakeLock + 通知。
+          - foregroundServiceType=mediaPlayback：Android 14+（API 34+）必需声明对应类型。
+          - exported=false：仅本 App 可启动，不暴露给其他应用。
+        -->
+        <service
+            android:name=".platform.player.PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!--
           FileProvider（T5-6 分区存储适配）：

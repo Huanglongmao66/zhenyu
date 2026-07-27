@@ -24,6 +24,7 @@ import com.zhenyu.video.data.model.VideoDetail
 import com.zhenyu.video.data.repository.VideoRepository
 import com.zhenyu.video.databinding.ActivityPlayerBinding
 import com.zhenyu.video.platform.player.GestureFloatController
+import com.zhenyu.video.platform.player.PlaybackService
 import com.zhenyu.video.platform.player.PlayerGestureHelper
 import com.zhenyu.video.platform.player.PlayerManager
 import com.zhenyu.video.ui.anim.AnimRegistry
@@ -155,6 +156,8 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
      */
     private fun initPlayerView() {
         PlayerManager.initialize(this, lifecycle)
+        // T5-7 启用后台播放保活：onStop 不自动暂停，由 PlaybackService 接管
+        PlayerManager.setBackgroundPlaybackEnabled(true)
         PlayerManager.getPlayer()?.let { player ->
             binding.playerView.player = player
         }
@@ -352,6 +355,37 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     }
 
     /**
+     * Activity 回到前台：停止后台播放服务（前台可见时无需保活通知）。
+     *
+     * **T5-7 后台播放保活**：
+     * - [onStop] 时若仍在播放已启动 [PlaybackService] 接管保活。
+     * - [onStart] 时停止服务（用户回到 Activity，前台 UI 即可控制播放）。
+     * - 横竖屏切换不走 [onStop]/[onStart]（已配置 configChanges）。
+     */
+    override fun onStart() {
+        super.onStart()
+        PlaybackService.stop(this)
+    }
+
+    /**
+     * Activity 切到后台：若仍在播放，启动 [PlaybackService] 保活。
+     *
+     * 条件：
+     * - `PlayerManager.isPlaying == true`（确实在播放，避免暂停时也启动服务）。
+     * - 启用后台播放保活（长视频 [PlayerActivity] 默认 true）。
+     *
+     * Android 12+ 后台启动前台服务限制：
+     * - [onStop] 由用户主动切后台触发，属于"前台响应手势"，允许启动前台服务。
+     * - 严禁在 [BroadcastReceiver] / 后台 Service 中再启动前台服务（会被系统拒绝）。
+     */
+    override fun onStop() {
+        super.onStop()
+        if (PlayerManager.isPlaying.value) {
+            PlaybackService.start(this)
+        }
+    }
+
+    /**
      * 隐藏系统栏（沉浸式全屏）。
      *
      * 隐藏状态栏和导航栏，配合 [WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE]
@@ -418,6 +452,10 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
      * - 调用 [AnimRegistry.cancelAll] 取消所有动画，避免动画持有 View 引用导致泄漏。
      * - 调用 [AppRefWatcher.auditResourceRelease] 记录释放审计日志，便于排查未调用 release 的情况。
      *
+     * **T5-7 后台播放保活**：
+     * - 停止 [PlaybackService]（Activity 销毁后不再需要保活通知）。
+     * - 关闭后台播放开关（避免影响后续播放器复用，如短视频 Feed）。
+     *
      * 注意：**不释放 [PlayerManager]**（全局单例，由 App 退出时统一释放）。
      * 横竖屏切换不走 [onDestroy]（已配置 configChanges）。
      */
@@ -427,6 +465,9 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
         // 取消控制栏相关动画（避免持有 View 引用）
         AnimRegistry.cancelAll(binding.playerView)
         binding.playerView.player = null
+        // T5-7 关闭后台播放开关 + 停止保活服务
+        PlayerManager.setBackgroundPlaybackEnabled(false)
+        PlaybackService.stop(this)
         PlayerManager.detachLifecycle(lifecycle)
         AppRefWatcher.auditResourceRelease("PlayerActivity.onDestroy", "ok")
     }

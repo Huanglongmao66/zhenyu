@@ -9,6 +9,7 @@ import com.zhenyu.video.network.HttpClient
 import com.zhenyu.video.network.MockSignKeyProvider
 import com.zhenyu.video.network.MockTokenProvider
 import com.zhenyu.video.network.NetworkMonitor
+import com.zhenyu.video.platform.player.PlaybackService
 import com.zhenyu.video.storage.StorageHolder
 import timber.log.Timber
 
@@ -23,6 +24,7 @@ import timber.log.Timber
  * - 初始化网络监听（[NetworkMonitor]）。
  * - 初始化内存泄漏检测（[AppRefWatcher] / LeakCanary，T5-3）。
  * - 初始化性能监控（[PerformanceMonitor]：帧率/卡顿/ANR，T5-4）。
+ * - 注册后台播放通知渠道（[PlaybackService]，T5-7）。
  * - 后续阶段将在此初始化 OkHttp、密钥管理等全局单例。
  *
  * 在 [AndroidManifest.xml] 中通过 `android:name=".App"` 注册。
@@ -32,6 +34,7 @@ import timber.log.Timber
  * @see NetworkMonitor 网络状态监听器
  * @see AppRefWatcher 内存泄漏检测管理器
  * @see PerformanceMonitor 性能监控器
+ * @see PlaybackService 后台播放保活服务
  */
 class App : Application() {
 
@@ -49,6 +52,7 @@ class App : Application() {
      * 步骤4：初始化 OkHttp 客户端（注入 Token/签名提供者，阶段 2+ 替换 mock）。
      * 步骤5：初始化内存泄漏检测（LeakCanary 自动检测 Activity/Fragment/ViewModel/View）。
      * 步骤6：初始化性能监控（帧率监控 + 卡顿检测 + ANR 监听，仅 Debug 构建）。
+     * 步骤7：注册后台播放通知渠道（Android 8.0+ 必需，T5-7）。
      */
     override fun onCreate() {
         super.onCreate()
@@ -77,6 +81,9 @@ class App : Application() {
 
         // 步骤6：初始化性能监控（帧率监控 + 卡顿检测 + ANR 监听，仅 Debug 构建）
         PerformanceMonitor.start()
+
+        // 步骤7：注册后台播放通知渠道（T5-7，Android 8.0+ 必需）
+        PlaybackService.createNotificationChannel(this)
     }
 
     /**

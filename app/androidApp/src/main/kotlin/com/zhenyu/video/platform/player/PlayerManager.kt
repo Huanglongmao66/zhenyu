@@ -95,6 +95,15 @@ object PlayerManager {
     /** 当前绑定的 Lifecycle（用于自动暂停/恢复）。 */
     private var boundLifecycle: Lifecycle? = null
 
+    /**
+     * 是否启用后台播放保活（T5-7）。
+     *
+     * - `true`（长视频 [PlayerActivity]）：onStop 不自动暂停，由 [PlaybackService] 保活继续播放。
+     * - `false`（默认，短视频 Feed）：onStop 自动暂停，避免后台音频泄漏。
+     */
+    @Volatile
+    private var enableBackgroundPlayback: Boolean = false
+
     /** 生命周期观察者（自动暂停/恢复）。 */
     private val lifecycleObserver = object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) {
@@ -105,9 +114,30 @@ object PlayerManager {
         }
 
         override fun onStop(owner: LifecycleOwner) {
-            // 页面切到后台：暂停播放（保留实例与进度）
-            player?.pause()
+            // 页面切到后台：
+            // - 启用后台播放保活（长视频）：保持播放，由 PlaybackService 接管保活
+            // - 未启用（短视频 Feed）：自动暂停，保留实例与进度
+            if (enableBackgroundPlayback) {
+                Timber.tag(TAG).d("Background playback enabled, keep playing.")
+            } else {
+                player?.pause()
+            }
         }
+    }
+
+    /**
+     * 设置是否启用后台播放保活（T5-7）。
+     *
+     * - 长视频 [PlayerActivity] 应在 [initialize] 后调用 `setEnabled(true)`，
+     *   并在 [onStop] 时启动 [PlaybackService] 保活。
+     * - 短视频 Feed（[com.zhenyu.video.feature.home.HomeFragment] 等）保持默认 `false`，
+     *   页面切后台自动暂停。
+     *
+     * @param enabled true=允许后台播放，false=切后台自动暂停
+     */
+    fun setBackgroundPlaybackEnabled(enabled: Boolean) {
+        enableBackgroundPlayback = enabled
+        Timber.tag(TAG).d("Background playback enabled=$enabled")
     }
 
     /**
