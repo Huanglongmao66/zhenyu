@@ -8,7 +8,7 @@
 
 ## 一、项目简介
 
-- **项目名称**：zhenyu（震宇视频）
+- **项目名称**：zhenyu（帧遇视频）
 - **包名**：`com.zhenyu.video`
 - **项目类型**：Kotlin Multiplatform（KMP）共享业务层 + Android 原生 UI 层
 - **首期上线目标**：Android 端商用包
