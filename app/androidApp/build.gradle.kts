@@ -55,6 +55,9 @@ dependencies {
     // 日志
     implementation(libs.timber)
 
+    // 内存泄漏检测（仅 debug 包，T5-3）
+    debugImplementation(libs.leakcanary)
+
     // 弹幕（DanmakuFlameMaster）
     implementation(libs.danmaku.flame.master)
 

@@ -38,6 +38,8 @@ danmakuFlameMaster = "0.9.25"
 timber = "5.0.1"
 # 文档生成
 dokka = "1.9.20"
+# 内存泄漏检测（仅 debug）
+leakcanary = "2.14"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -95,6 +97,8 @@ coil = { module = "io.coil-kt:coil", version.ref = "coil" }
 danmaku-flame-master = { module = "com.github.ctiao:DanmakuFlameMaster", version.ref = "danmakuFlameMaster" }
 # 日志
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+# 内存泄漏检测（仅 debug，T5-3）
+leakcanary = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 # 服务端
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 ktor-serverCore = { module = "io.ktor:ktor-server-core-jvm", version.ref = "ktor" }

@@ -9,12 +9,19 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.zhenyu.video.R
 import com.zhenyu.video.core.utils.TimeUtils
+import com.zhenyu.video.ui.anim.AnimRegistry
 
 /**
  * 手势浮窗控制器。
  *
  * 用于显示亮度/音量/进度调节时的中央浮窗提示，
  * 包含图标、文字、进度条三部分。
+ *
+ * **T5-1 增强**：浮窗显隐接入 [AnimRegistry]：
+ * - 显示：透明度 0→1 + 缩放 0.8→1.0，200ms 减速插值。
+ * - 隐藏：透明度 1→0 + 缩放 1.0→0.9，300ms 加速插值，动画结束后置 GONE。
+ * - 同一类型连续更新（如亮度调节中）：仅刷新数据，不重复播放进入动画。
+ * - 低端机：自动降级为纯透明度渐变（详见 [AnimRegistry]）。
  *
  * 使用方式：
  * ```
@@ -44,6 +51,9 @@ class GestureFloatController(
     /** 进度条。 */
     private val progressBar: ProgressBar
 
+    /** 当前是否处于可见态（用于区分首次显示与连续更新）。 */
+    private var isCurrentlyVisible: Boolean = false
+
     init {
         val inflater = LayoutInflater.from(context)
         floatView = inflater.inflate(R.layout.view_gesture_float, null)
@@ -59,17 +69,23 @@ class GestureFloatController(
             topMargin = 0
         }
         (container as? FrameLayout)?.addView(floatView, params)
+        // 初始隐藏，等待手势触发时再播放进入动画
+        floatView.visibility = View.GONE
+        floatView.alpha = 0f
     }
 
     /**
      * 显示亮度调节浮窗。
+     *
+     * - 当前不可见：播放 [AnimRegistry.animateGestureFloatIn] 进入动画。
+     * - 当前可见：仅刷新图标与数值，不重复进入动画。
      *
      * @param brightness 亮度值（0 ~ 1）
      */
     fun showBrightness(brightness: Float) {
         iconView.setImageResource(R.drawable.ic_brightness)
         updateBrightness(brightness)
-        floatView.visibility = View.VISIBLE
+        playShowIfNeeded()
     }
 
     /**
@@ -86,6 +102,9 @@ class GestureFloatController(
     /**
      * 显示音量调节浮窗。
      *
+     * - 当前不可见：播放 [AnimRegistry.animateGestureFloatIn] 进入动画。
+     * - 当前可见：仅刷新图标与数值，不重复进入动画。
+     *
      * @param volume 当前音量
      * @param maxVolume 最大音量
      */
@@ -94,7 +113,7 @@ class GestureFloatController(
             if (volume == 0) R.drawable.ic_volume_mute else R.drawable.ic_volume
         )
         updateVolume(volume, maxVolume)
-        floatView.visibility = View.VISIBLE
+        playShowIfNeeded()
     }
 
     /**
@@ -115,13 +134,16 @@ class GestureFloatController(
     /**
      * 显示进度调节浮窗。
      *
+     * - 当前不可见：播放 [AnimRegistry.animateGestureFloatIn] 进入动画。
+     * - 当前可见：仅刷新图标与数值，不重复进入动画。
+     *
      * @param positionMs 当前位置（ms）
      * @param durationMs 总时长（ms）
      */
     fun showProgress(positionMs: Long, durationMs: Long) {
         iconView.setImageResource(R.drawable.ic_seek)
         updateProgress(positionMs, durationMs)
-        floatView.visibility = View.VISIBLE
+        playShowIfNeeded()
     }
 
     /**
@@ -140,8 +162,24 @@ class GestureFloatController(
 
     /**
      * 隐藏浮窗。
+     *
+     * **T5-1**：使用 [AnimRegistry.animateGestureFloatOut] 播放退出动画（300ms），
+     * 动画结束后置 GONE，避免遮挡播放器。
      */
     fun hide() {
-        floatView.visibility = View.GONE
+        if (!isCurrentlyVisible) return
+        isCurrentlyVisible = false
+        AnimRegistry.animateGestureFloatOut(floatView)
+    }
+
+    /**
+     * 按需播放进入动画。
+     *
+     * 仅在当前不可见时调用 [AnimRegistry.animateGestureFloatIn]，避免重复动画干扰手势操作。
+     */
+    private fun playShowIfNeeded() {
+        if (isCurrentlyVisible) return
+        isCurrentlyVisible = true
+        AnimRegistry.animateGestureFloatIn(floatView)
     }
 }

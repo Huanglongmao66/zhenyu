@@ -4,6 +4,9 @@
 
   由 [com.zhenyu.video.ui.widget.StateView] 动态控制子视图显隐。
   页面通过 [com.zhenyu.video.core.base.BaseFragment.renderUiState] 接入。
+
+  T5-1 升级：加载中使用自定义 [LoadingView]（环形旋转 + 透明度呼吸），
+  替换系统默认 ProgressBar，统一播放器与列表加载视觉表现。
 -->
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -11,13 +14,12 @@
     android:layout_height="match_parent"
     android:background="@color/bg_page">
 
-    <!-- 加载中 ProgressBar -->
-    <ProgressBar
+    <!-- 加载中自定义视图：环形旋转 + 透明度呼吸 -->
+    <com.zhenyu.video.ui.widget.LoadingView
         android:id="@+id/pb_state_loading"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_gravity="center"
-        android:indeterminateTint="@color/color_primary"
         android:visibility="gone" />
 
     <!-- 状态文案（错误/空） -->

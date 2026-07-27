@@ -15,7 +15,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.ui.PlayerView
 import com.zhenyu.video.core.base.BaseActivity
+import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.model.PlayerState
 import com.zhenyu.video.core.network.ApiResult
 import com.zhenyu.video.data.model.VideoDetail
@@ -24,6 +26,7 @@ import com.zhenyu.video.databinding.ActivityPlayerBinding
 import com.zhenyu.video.platform.player.GestureFloatController
 import com.zhenyu.video.platform.player.PlayerGestureHelper
 import com.zhenyu.video.platform.player.PlayerManager
+import com.zhenyu.video.ui.anim.AnimRegistry
 import com.zhenyu.video.ui.widget.StateView
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -141,14 +144,33 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
      *
      * 注意：[PlayerView] 仅持有 ExoPlayer 弱引用，Activity 销毁时需主动解绑
      *（见 [onDestroy]）。
+     *
+     * **T5-1 控制栏动画**：
+     * - 启用 PlayerView 默认控制器（含 alpha 渐变动画）。
+     * - 注册 [PlayerView.ControllerVisibilityListener]，控制栏显隐时联动：
+     *   - 显示：重置 3s 自动隐藏倒计时（[resetControllerHideTimer]）。
+     *   - 隐藏：清理倒计时，避免残留 Runnable。
+     * - 自定义控制栏时（未来扩展）应改用 [AnimRegistry.animateControllerShow] /
+     *   [AnimRegistry.animateControllerHide]，统一 250/200ms 时长。
      */
     private fun initPlayerView() {
         PlayerManager.initialize(this, lifecycle)
         PlayerManager.getPlayer()?.let { player ->
             binding.playerView.player = player
         }
-        // 使用自定义控制栏时禁用默认控制栏
-        binding.playerView.useController = false
+        // 启用 PlayerView 默认控制栏（含 alpha 渐变动画）
+        binding.playerView.useController = true
+        // 监听控制栏显隐，联动自动隐藏倒计时
+        binding.playerView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                isControllerVisible = visibility == View.VISIBLE
+                if (isControllerVisible) {
+                    resetControllerHideTimer()
+                } else {
+                    binding.playerView.removeCallbacks(hideControllerRunnable)
+                }
+            }
+        )
     }
 
     /**
@@ -390,14 +412,23 @@ class PlayerActivity : BaseActivity<ActivityPlayerBinding>() {
     /**
      * Activity 销毁：解绑 [PlayerView] 与 [PlayerManager] 的 Lifecycle。
      *
+     * **T5-3 内存泄漏防护**：
+     * - 取消控制栏自动隐藏 Runnable，避免 Handler 持有 Activity 引用。
+     * - 取消 PlayerView 与 ExoPlayer 的绑定，避免播放器持有已销毁的 View。
+     * - 调用 [AnimRegistry.cancelAll] 取消所有动画，避免动画持有 View 引用导致泄漏。
+     * - 调用 [AppRefWatcher.auditResourceRelease] 记录释放审计日志，便于排查未调用 release 的情况。
+     *
      * 注意：**不释放 [PlayerManager]**（全局单例，由 App 退出时统一释放）。
      * 横竖屏切换不走 [onDestroy]（已配置 configChanges）。
      */
     override fun onDestroy() {
         super.onDestroy()
         binding.playerView.removeCallbacks(hideControllerRunnable)
+        // 取消控制栏相关动画（避免持有 View 引用）
+        AnimRegistry.cancelAll(binding.playerView)
         binding.playerView.player = null
         PlayerManager.detachLifecycle(lifecycle)
+        AppRefWatcher.auditResourceRelease("PlayerActivity.onDestroy", "ok")
     }
 
     companion object {

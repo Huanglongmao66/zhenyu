@@ -9,6 +9,7 @@ import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
+import com.zhenyu.video.core.debug.AppRefWatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -122,7 +123,9 @@ object VideoTrimmer {
             // Media3 1.4.x Transformer 无 release 方法，通过 cancel 释放资源
             try {
                 transformer.cancel()
-            } catch (_: Exception) {
+                AppRefWatcher.auditResourceRelease("VideoTrimmer.trim.transformer", "ok")
+            } catch (e: Exception) {
+                AppRefWatcher.auditResourceRelease("VideoTrimmer.trim.transformer", "fail: ${e.message}")
             }
         }
     }
@@ -165,9 +168,31 @@ object VideoTrimmer {
             // Media3 1.4.x Transformer 无 release 方法，通过 cancel 释放资源
             try {
                 transformer.cancel()
-            } catch (_: Exception) {
+                AppRefWatcher.auditResourceRelease("VideoTrimmer.transcode.transformer", "ok")
+            } catch (e: Exception) {
+                AppRefWatcher.auditResourceRelease("VideoTrimmer.transcode.transformer", "fail: ${e.message}")
             }
         }
+    }
+
+    /**
+     * 清理临时转码目录（T5-3 资源释放审计）。
+     *
+     * 转码产生的临时 MP4 文件落盘 `cacheDir/transcoded/`，应在播放结束后清理，
+     * 避免磁盘占用无限增长导致 OOM 或存储满。
+     *
+     * @param context 上下文
+     * @return 清理的文件数量
+     */
+    fun cleanupTempFiles(context: Context): Int {
+        val dir = File(context.cacheDir, OUTPUT_DIR)
+        if (!dir.exists()) return 0
+        var count = 0
+        dir.listFiles()?.forEach { file ->
+            if (file.delete()) count++
+        }
+        AppRefWatcher.auditResourceRelease("VideoTrimmer.cleanupTempFiles", "deleted=$count")
+        return count
     }
 
     /**

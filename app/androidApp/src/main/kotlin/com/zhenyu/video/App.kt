@@ -2,7 +2,9 @@ package com.zhenyu.video
 
 import android.app.Application
 import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.log.ReleaseTree
+import com.zhenyu.video.core.perf.PerformanceMonitor
 import com.zhenyu.video.network.HttpClient
 import com.zhenyu.video.network.MockSignKeyProvider
 import com.zhenyu.video.network.MockTokenProvider
@@ -19,6 +21,8 @@ import timber.log.Timber
  *   - Release 构建：种植 [ReleaseTree]，仅 WARN/ERROR，并脱敏敏感字段（密钥/Token/视频地址/手机号）。
  * - 初始化 DataStore（密钥缓存/历史搜索/播放记忆/用户偏好）。
  * - 初始化网络监听（[NetworkMonitor]）。
+ * - 初始化内存泄漏检测（[AppRefWatcher] / LeakCanary，T5-3）。
+ * - 初始化性能监控（[PerformanceMonitor]：帧率/卡顿/ANR，T5-4）。
  * - 后续阶段将在此初始化 OkHttp、密钥管理等全局单例。
  *
  * 在 [AndroidManifest.xml] 中通过 `android:name=".App"` 注册。
@@ -26,6 +30,8 @@ import timber.log.Timber
  * @see AppConstants.DEBUG 全局调试开关
  * @see ReleaseTree Release 脱敏 Tree
  * @see NetworkMonitor 网络状态监听器
+ * @see AppRefWatcher 内存泄漏检测管理器
+ * @see PerformanceMonitor 性能监控器
  */
 class App : Application() {
 
@@ -41,7 +47,8 @@ class App : Application() {
      * 步骤2：初始化 DataStore（密钥缓存/历史搜索/播放记忆/用户偏好）。
      * 步骤3：初始化网络监听（注册 ConnectivityManager 回调）。
      * 步骤4：初始化 OkHttp 客户端（注入 Token/签名提供者，阶段 2+ 替换 mock）。
-     * 步骤5：后续阶段补充密钥管理初始化。
+     * 步骤5：初始化内存泄漏检测（LeakCanary 自动检测 Activity/Fragment/ViewModel/View）。
+     * 步骤6：初始化性能监控（帧率监控 + 卡顿检测 + ANR 监听，仅 Debug 构建）。
      */
     override fun onCreate() {
         super.onCreate()
@@ -65,18 +72,22 @@ class App : Application() {
         // 步骤4：初始化 OkHttp 客户端（首期 mock Token/签名，阶段 2+ 替换为账户/密钥模块）
         HttpClient.init(MockTokenProvider(), MockSignKeyProvider())
 
-        // 步骤5：后续阶段接入
-        // TODO(T2-1): 初始化 PlayerManager
+        // 步骤5：初始化内存泄漏检测（仅 Debug 构建，自动检测 Activity/Fragment/ViewModel/View 泄漏）
+        AppRefWatcher.init(this)
+
+        // 步骤6：初始化性能监控（帧率监控 + 卡顿检测 + ANR 监听，仅 Debug 构建）
+        PerformanceMonitor.start()
     }
 
     /**
-     * 应用终止时注销网络监听，避免回调泄漏。
+     * 应用终止时注销网络监听、性能监控，避免回调泄漏。
      *
      * 注意：Android 不保证调用 [onTerminate]（仅模拟器可靠），
      * 真机进程被杀时直接退出，无需手动注销（进程级资源）。
      */
     override fun onTerminate() {
         super.onTerminate()
+        PerformanceMonitor.stop()
         if (::networkMonitor.isInitialized) {
             networkMonitor.stop()
         }

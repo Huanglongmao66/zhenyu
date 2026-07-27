@@ -12,8 +12,11 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.model.PlayerState
+import com.zhenyu.video.core.utils.DevicePerformanceHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -113,6 +116,11 @@ object PlayerManager {
      * 必须在 Activity/Fragment 的 `onCreate` 调用，
      * 横竖屏切换/页面重建时重复调用安全（仅绑定一次）。
      *
+     * **T5-5 高低端机适配**：
+     * - 通过 [DefaultTrackSelector] 设置 [DefaultTrackSelector.Parameters.setMaxVideoSize]，
+     *   低端机限制 1080p，高端机放行 4K，降低解码压力避免花屏/卡顿。
+     * - 通过 [DefaultTrackSelector.Parameters.setMaxVideoBitrate] 限制目标码率。
+     *
      * @param context 应用上下文
      * @param lifecycle 宿主生命周期
      */
@@ -122,13 +130,24 @@ object PlayerManager {
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
                 .build()
+            // T5-5：高低端机适配 - 通过 TrackSelector 限制视频尺寸与码率
+            val trackSelector = DefaultTrackSelector(context.applicationContext).apply {
+                parameters = buildUponParameters()
+                    .setMaxVideoSize(
+                        DevicePerformanceHelper.getMaxVideoWidth(context),
+                        DevicePerformanceHelper.getMaxVideoHeight(context)
+                    )
+                    .setMaxVideoBitrate(DevicePerformanceHelper.getTargetBitrate(context))
+                    .build()
+            }
             player = ExoPlayer.Builder(context.applicationContext)
                 .setAudioAttributes(audioAttributes, true)
                 .setHandleAudioBecomingNoisy(true) // 拔耳机自动暂停
+                .setTrackSelector(trackSelector)
                 .build().also {
                     it.addListener(PlayerListener)
                 }
-            Timber.tag(TAG).d("ExoPlayer initialized.")
+            Timber.tag(TAG).d("ExoPlayer initialized. lowEnd=${DevicePerformanceHelper.isLowEndDevice(context)}, maxVideo=${DevicePerformanceHelper.getMaxVideoWidth(context)}x${DevicePerformanceHelper.getMaxVideoHeight(context)}")
         }
         // 绑定新 Lifecycle（解绑旧的）
         boundLifecycle?.removeObserver(lifecycleObserver)
@@ -256,6 +275,9 @@ object PlayerManager {
      * 释放播放器（仅应用退出时调用，禁止页面销毁时调用）。
      *
      * 横竖屏切换/页面重建**不应**调用本方法，使用 [detachLifecycle] 代替。
+     *
+     * **T5-3 资源释放审计**：调用 [AppRefWatcher.auditResourceRelease] 记录释放结果，
+     * 便于排查"未调用 release 导致 ExoPlayer 持有 native 资源"等泄漏。
      */
     fun release() {
         progressJob?.cancel()
@@ -263,7 +285,13 @@ object PlayerManager {
         boundLifecycle?.removeObserver(lifecycleObserver)
         boundLifecycle = null
         player?.removeListener(PlayerListener)
-        player?.release()
+        try {
+            player?.release()
+            AppRefWatcher.auditResourceRelease("PlayerManager.release", "ok")
+        } catch (e: Exception) {
+            Timber.tag(TAG).e(e, "Player release failed.")
+            AppRefWatcher.auditResourceRelease("PlayerManager.release", "fail: ${e.message}")
+        }
         player = null
         _state.value = PlayerState.Idle
         _currentPosition.value = 0L
