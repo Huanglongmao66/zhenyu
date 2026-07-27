@@ -4,6 +4,8 @@
     <!-- 网络访问权限（视频播放、数据加载） -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- 下载调度：开机后恢复未完成的下载任务（PlatformScheduler 需要） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 前台服务权限（下载保活 + 后台播放保活） -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />

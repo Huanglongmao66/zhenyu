@@ -1,4 +1,4 @@
-package com.zhenyu.video.core.base
+﻿package com.zhenyu.video.ui.base
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

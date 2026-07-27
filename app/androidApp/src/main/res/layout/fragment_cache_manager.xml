@@ -35,7 +35,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="清除全部"
-            android:textColor="@color/red"
+            android:textColor="@color/state_error"
             android:background="?attr/selectableItemBackground" />
 
     </LinearLayout>
@@ -66,7 +66,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="暂无下载"
-            android:textColor="@color/text_hint"
+            android:textColor="@color/text_placeholder"
             android:textSize="14sp" />
 
     </LinearLayout>

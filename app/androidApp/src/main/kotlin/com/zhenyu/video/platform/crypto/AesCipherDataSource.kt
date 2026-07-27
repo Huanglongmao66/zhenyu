@@ -5,6 +5,7 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DataSourceException
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.util.UnstableApi
 import com.zhenyu.video.core.constants.AppConstants
 import com.zhenyu.video.core.crypto.AesCrypto
 import com.zhenyu.video.core.crypto.AesCryptoException
@@ -45,6 +46,7 @@ import javax.crypto.spec.SecretKeySpec
  * @see AesCrypto AES 加解密工具
  * @see AppConstants.Crypto.ALIGN_SIZE 分片对齐大小
  */
+@UnstableApi
 class AesCipherDataSource(
     /** 上游数据源（HTTP 或 Cache）。 */
     private val upstream: DataSource,

@@ -57,8 +57,24 @@ class LoadingView @JvmOverloads constructor(
     /** 环形绘制区域。 */
     private val rectF = RectF()
 
-    /** 当前旋转角度（0~360）。 */
+    /** 当前旋转角度（0~360）。ObjectAnimator 反射访问 setRotationAngle。 */
     private var rotationAngle: Float = 0f
+
+    /**
+     * ObjectAnimator 反射调用的 setter（需保持 public + 不被混淆）。
+     *
+     * @param angle 旋转角度
+     */
+    fun setRotationAngle(angle: Float) {
+        rotationAngle = angle
+    }
+
+    /**
+     * ObjectAnimator 反射调用的 getter。
+     *
+     * @return 当前旋转角度
+     */
+    fun getRotationAngle(): Float = rotationAngle
 
     /** 旋转动画器（匀速 360° 循环）。 */
     private var rotationAnimator: ObjectAnimator? = null

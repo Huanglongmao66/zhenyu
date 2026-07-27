@@ -1,4 +1,4 @@
-package com.zhenyu.video.core.base
+﻿package com.zhenyu.video.ui.base
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity

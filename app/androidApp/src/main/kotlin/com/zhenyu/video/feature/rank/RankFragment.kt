@@ -1,4 +1,4 @@
-package com.zhenyu.video.feature.rank
+﻿package com.zhenyu.video.feature.rank
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -10,7 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.tabs.TabLayout
-import com.zhenyu.video.core.base.BaseFragment
+import com.zhenyu.video.ui.base.BaseFragment
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.data.model.Video
 import com.zhenyu.video.databinding.FragmentRankBinding

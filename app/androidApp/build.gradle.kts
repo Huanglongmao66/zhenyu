@@ -55,8 +55,8 @@ dependencies {
     // 日志
     implementation(libs.timber)
 
-    // 内存泄漏检测（仅 debug 包，T5-3）
-    debugImplementation(libs.leakcanary)
+    // 内存泄漏检测（仅 debug 包，T5-3；AppRefWatcher 通过反射调用，Release 无依赖也能编译）
+    debugImplementation(libs.leakcanary.android)
 
     // 弹幕（DanmakuFlameMaster）
     implementation(libs.danmaku.flame.master)
@@ -147,5 +147,9 @@ android {
         viewBinding = true
         // T5-12：AGP 8.0+ 默认关闭 BuildConfig 生成，需显式开启
         buildConfig = true
+    }
+    lint {
+        // Media3 大量 API 标记为 @UnstableApi，属正常使用模式，全局禁用该 lint 检查
+        disable += "UnsafeOptInUsageError"
     }
 }

@@ -1,4 +1,4 @@
-package com.zhenyu.video.feature.player
+﻿package com.zhenyu.video.feature.player
 
 import android.content.Context
 import android.content.Intent
@@ -17,7 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.ui.PlayerView
-import com.zhenyu.video.core.base.BaseActivity
+import com.zhenyu.video.ui.base.BaseActivity
 import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.model.PlayerState
 import com.zhenyu.video.core.network.ApiResult

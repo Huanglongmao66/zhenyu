@@ -1,6 +1,6 @@
-package com.zhenyu.video.feature.search
+﻿package com.zhenyu.video.feature.search
 
-import com.zhenyu.video.core.base.BaseViewModel
+import com.zhenyu.video.ui.base.BaseViewModel
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.core.network.ApiResult
 import com.zhenyu.video.data.model.Category

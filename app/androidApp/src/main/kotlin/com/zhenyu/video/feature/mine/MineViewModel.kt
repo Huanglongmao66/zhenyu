@@ -1,6 +1,6 @@
-package com.zhenyu.video.feature.mine
+﻿package com.zhenyu.video.feature.mine
 
-import com.zhenyu.video.core.base.BaseViewModel
+import com.zhenyu.video.ui.base.BaseViewModel
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.data.repository.VideoRepository
 import kotlinx.coroutines.flow.MutableStateFlow

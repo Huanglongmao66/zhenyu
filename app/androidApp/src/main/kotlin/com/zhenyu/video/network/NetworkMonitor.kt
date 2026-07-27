@@ -134,9 +134,14 @@ class NetworkMonitor(private val context: Context) {
         if (!caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
             return NetworkStatus.Disconnected
         }
-        // 弱网判定：信号强度低
-        val signalStrength = caps.signalStrength
-        if (signalStrength in 0..30) {
+        // 弱网判定：信号强度低（API 29+ 可用，低版本跳过弱网判定）
+        val isWeak = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            val signalStrength = caps.signalStrength
+            signalStrength in 0..30
+        } else {
+            false
+        }
+        if (isWeak) {
             return NetworkStatus.Weak
         }
         return when {

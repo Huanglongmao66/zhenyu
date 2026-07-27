@@ -1,4 +1,4 @@
-package com.zhenyu.video.feature.mine
+﻿package com.zhenyu.video.feature.mine
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,7 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.tabs.TabLayoutMediator
-import com.zhenyu.video.core.base.BaseFragment
+import com.zhenyu.video.ui.base.BaseFragment
 import com.zhenyu.video.databinding.FragmentMineBinding
 import kotlinx.coroutines.launch
 

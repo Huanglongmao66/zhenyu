@@ -96,9 +96,11 @@
 # 刘海屏适配（T5-8）
 -keep class com.zhenyu.video.core.utils.DisplayCutoutHelper { *; }
 
-# ---------- 1.8 基础设施（core/base + ui/anim + ui/dialog + ui/widget） ----------
-# BaseActivity / BaseFragment / BaseViewModel / BaseRepository（被继承）
--keep class com.zhenyu.video.core.base.** { *; }
+# ---------- 1.8 基础设施（ui/base + ui/anim + ui/dialog + ui/widget） ----------
+# BaseActivity / BaseFragment / BaseViewModel（被继承，放在 ui/base 避免与 shared 模块 core.base 包名冲突）
+-keep class com.zhenyu.video.ui.base.** { *; }
+# BaseRepository（shared 模块 core.base，KMP 共享层）
+-keep class com.zhenyu.video.data.repository.BaseRepository { *; }
 # 动画工具（AnimRegistry 反射访问）
 -keep class com.zhenyu.video.ui.anim.AnimRegistry { *; }
 # 弹窗注册（DialogRegistry 反射访问）

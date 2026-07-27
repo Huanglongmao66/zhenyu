@@ -2,13 +2,11 @@ package com.zhenyu.video.core.debug
 
 import android.app.Application
 import com.zhenyu.video.BuildConfig
-import leakcanary.AppWatcher
-import leakcanary.LeakCanary
 
 /**
  * 内存泄漏检测管理器（T5-3）。
  *
- * 基于 [LeakCanary](https://square.github.io/leakcanary/) 实现，覆盖播放器/弹幕/网络/Media3 Transformer
+ * 基于 LeakCanary 实现，覆盖播放器/弹幕/网络/Media3 Transformer
  * 等关键模块的泄漏检测：
  *
  * **自动检测**（LeakCanary 默认开启）：
@@ -26,7 +24,8 @@ import leakcanary.LeakCanary
  *
  * **使用约束**：
  * - 仅在 [BuildConfig.DEBUG]=true 时启用，Release 包不接入，避免影响线上性能（T5-12 环境隔离）。
- * - LeakCanary 通过 `debugImplementation` 引入，Release 构建自动剔除。
+ * - LeakCanary 通过 `debugImplementation` 引入，Release 构建自动剔除；
+ *   本类通过**反射**调用 LeakCanary API，确保 Release 编译期不依赖 LeakCanary 类。
  *
  * 使用方式：
  * ```
@@ -49,32 +48,78 @@ object AppRefWatcher {
     private var initialized: Boolean = false
 
     /**
+     * 反射获取的 `LeakCanary` 伴生对象（仅 Debug 构建有效）。
+     */
+    private var leakCanaryCompanion: Any? = null
+
+    /**
+     * 反射获取的 `AppWatcher.objectWatcher` 实例（仅 Debug 构建有效）。
+     */
+    private var objectWatcher: Any? = null
+
+    /**
+     * `expectWeaklyReachable` 方法引用（反射缓存，仅 Debug 构建有效）。
+     */
+    private var expectWeaklyReachableMethod: java.lang.reflect.Method? = null
+
+    /**
      * 初始化 LeakCanary（仅 Debug 构建生效）。
      *
      * LeakCanary 2.x 通过 ContentProvider 自动完成内部初始化，
      * 此方法仅用于覆盖默认配置（dump heap 开关等）。
      *
-     * - Debug：覆盖 LeakCanary.config，启用 Activity/Fragment/ViewModel/View 自动检测。
-     * - Release：直接返回，不接入任何检测逻辑。
+     * - Debug：通过反射获取 `LeakCanary` / `AppWatcher` 实例，配置 `dumpHeap = true`。
+     * - Release：直接返回，不接入任何检测逻辑（LeakCanary 依赖也不存在）。
      *
-     * @param app Application 实例（保留参数以便未来切换到手动初始化）
+     * @param app Application 实例（保留参数以便未来切换到手动初始化方案）
      */
     fun init(app: Application) {
         if (!BuildConfig.DEBUG) {
-            // Release 构建：不接入 LeakCanary
             return
         }
         if (initialized) return
         initialized = true
 
-        // 覆盖 LeakCanary 默认配置：
-        // - dumpHeap：保留 heap dump，便于线下分析
         @Suppress("UnusedVariable")
-        val ignored = app // 预留参数，便于未来切换到手动初始化方案
-        val config = LeakCanary.config.copy(
-            dumpHeap = true
-        )
-        LeakCanary.config = config
+        val ignored = app
+
+        try {
+            val leakCanaryClass = Class.forName("leakcanary.LeakCanary")
+            val appWatcherClass = Class.forName("leakcanary.AppWatcher")
+
+            val companionField = leakCanaryClass.getDeclaredField("Companion")
+            companionField.isAccessible = true
+            leakCanaryCompanion = companionField.get(null)
+
+            val configField = leakCanaryClass.declaredFields
+                .firstOrNull { it.name == "config" }
+            if (configField != null && leakCanaryCompanion != null) {
+                val configClass = Class.forName("leakcanary.LeakCanaryConfig")
+                val currentConfig = configField.get(leakCanaryCompanion)
+                val copyMethod = configClass.methods
+                    .firstOrNull { it.name == "copy" && it.parameterCount >= 1 }
+                if (copyMethod != null && currentConfig != null) {
+                    val newConfig = copyMethod.invoke(currentConfig, true)
+                    val configSetter = leakCanaryClass.methods
+                        .firstOrNull { it.name == "setConfig" }
+                    configSetter?.invoke(leakCanaryCompanion, newConfig)
+                }
+            }
+
+            val objectWatcherField = appWatcherClass.declaredFields
+                .firstOrNull { it.name == "objectWatcher" }
+            if (objectWatcherField != null) {
+                objectWatcher = objectWatcherField.get(null)
+                expectWeaklyReachableMethod = objectWatcher?.javaClass?.methods
+                    ?.firstOrNull {
+                        it.name == "expectWeaklyReachable" && it.parameterCount == 2
+                    }
+            }
+
+            timber.log.Timber.tag("ZyLeak").d("LeakCanary initialized via reflection.")
+        } catch (e: Throwable) {
+            timber.log.Timber.tag("ZyLeak").w(e, "LeakCanary init failed (reflection), skipping.")
+        }
     }
 
     /**
@@ -90,7 +135,13 @@ object AppRefWatcher {
     fun watch(obj: Any, name: String) {
         if (!BuildConfig.DEBUG) return
         if (!initialized) return
-        AppWatcher.objectWatcher.expectWeaklyReachable(obj, name)
+        val watcher = objectWatcher ?: return
+        val method = expectWeaklyReachableMethod ?: return
+        try {
+            method.invoke(watcher, obj, name)
+        } catch (e: Throwable) {
+            timber.log.Timber.tag("ZyLeak").w(e, "watch($name) failed")
+        }
     }
 
     /**
@@ -121,6 +172,6 @@ object AppRefWatcher {
      * @return true=已启用，false=未启用（Release 构建）
      */
     fun isEnabled(): Boolean {
-        return BuildConfig.DEBUG && initialized
+        return BuildConfig.DEBUG && initialized && objectWatcher != null
     }
 }

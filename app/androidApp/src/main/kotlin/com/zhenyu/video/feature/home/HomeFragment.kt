@@ -1,4 +1,4 @@
-package com.zhenyu.video.feature.home
+﻿package com.zhenyu.video.feature.home
 
 import android.content.pm.ActivityInfo
 import android.os.Bundle
@@ -14,7 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
-import com.zhenyu.video.core.base.BaseFragment
+import com.zhenyu.video.ui.base.BaseFragment
 import com.zhenyu.video.core.model.PlayerState
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.databinding.FragmentHomeBinding

@@ -1,6 +1,6 @@
-package com.zhenyu.video.feature.rank
+﻿package com.zhenyu.video.feature.rank
 
-import com.zhenyu.video.core.base.BaseViewModel
+import com.zhenyu.video.ui.base.BaseViewModel
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.core.network.ApiResult
 import com.zhenyu.video.data.model.Video

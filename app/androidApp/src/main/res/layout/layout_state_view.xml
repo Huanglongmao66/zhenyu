@@ -3,7 +3,7 @@
   通用状态页布局：加载中 / 错误 / 空数据。
 
   由 [com.zhenyu.video.ui.widget.StateView] 动态控制子视图显隐。
-  页面通过 [com.zhenyu.video.core.base.BaseFragment.renderUiState] 接入。
+  页面通过 [com.zhenyu.video.ui.base.BaseFragment.renderUiState] 接入。
 
   T5-1 升级：加载中使用自定义 [LoadingView]（环形旋转 + 透明度呼吸），
   替换系统默认 ProgressBar，统一播放器与列表加载视觉表现。

@@ -1,4 +1,4 @@
-package com.zhenyu.video.feature.mine
+﻿package com.zhenyu.video.feature.mine
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -9,7 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.GridLayoutManager
-import com.zhenyu.video.core.base.BaseFragment
+import com.zhenyu.video.ui.base.BaseFragment
 import com.zhenyu.video.core.model.UiState
 import com.zhenyu.video.data.model.Video
 import com.zhenyu.video.databinding.FragmentMineGridBinding

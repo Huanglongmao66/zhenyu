@@ -34,8 +34,8 @@
         app:surface_type="texture_view"
         app:show_buffering="when_playing"
         app:use_controller="true"
-        app:controller_hide_on_touch="true"
-        app:auto_show="true" />
+        app:auto_show="true"
+        app:show_timeout="3000" />
 
     <!-- 弹幕图层：叠加在 PlayerView 之上、状态遮罩之下 -->
     <master.flame.danmaku.ui.widget.DanmakuView
