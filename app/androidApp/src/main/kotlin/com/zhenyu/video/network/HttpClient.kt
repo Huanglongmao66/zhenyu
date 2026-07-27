@@ -3,7 +3,7 @@ package com.zhenyu.video.network
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.BuildConfig
 import java.util.concurrent.TimeUnit
 
 /**
@@ -90,8 +90,9 @@ object HttpClient {
         builder.addInterceptor(LoggingInterceptor())
         builder.addInterceptor(ErrorMappingInterceptor())
 
-        // Debug 构建额外接入 OkHttp 官方 Body 日志（仅 Debug，Release 禁用）
-        if (AppConstants.DEBUG) {
+        // T5-12 环境隔离：OkHttp Body 日志由 BuildConfig.ENABLE_LOGGING 控制
+        // Debug 构建启用 BASIC 级日志；Release 构建完全关闭，避免泄露接口数据
+        if (BuildConfig.ENABLE_LOGGING) {
             val httpLog = HttpLoggingInterceptor().apply { level = HttpLoggingInterceptor.Level.BASIC }
             builder.addInterceptor(httpLog)
         }

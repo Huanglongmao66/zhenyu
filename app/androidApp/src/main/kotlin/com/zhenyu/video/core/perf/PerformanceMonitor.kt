@@ -6,7 +6,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Printer
 import android.view.Choreographer
-import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.BuildConfig
 import com.zhenyu.video.core.debug.AppRefWatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,7 +35,7 @@ import java.util.concurrent.atomic.AtomicLong
  * - 与系统 ANR 弹窗互补，可在系统弹窗前主动记录现场。
  *
  * **使用约束**：
- * - 仅在 [AppConstants.DEBUG]=true 时启用，Release 自动 no-op 避免线上损耗。
+ * - 仅在 [BuildConfig.DEBUG]=true 时启用，Release 自动 no-op 避免线上损耗（T5-12 环境隔离）。
  * - 监控本身不能引入额外卡顿（如禁用耗时回调、避免在 VSYNC 回调中做重计算）。
  *
  * 使用方式：
@@ -48,7 +48,7 @@ import java.util.concurrent.atomic.AtomicLong
  * PerformanceMonitor.stop()
  * ```
  *
- * @see AppConstants.DEBUG 调试开关
+ * @see BuildConfig.DEBUG 构建类型开关
  */
 object PerformanceMonitor {
 
@@ -123,7 +123,7 @@ object PerformanceMonitor {
      * 调用时机：[com.zhenyu.video.App.onCreate] 中调用，应用退出时调用 [stop]。
      */
     fun start() {
-        if (!AppConstants.DEBUG) return
+        if (!BuildConfig.DEBUG) return
         if (started) return
         started = true
 

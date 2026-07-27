@@ -1,7 +1,7 @@
 package com.zhenyu.video
 
 import android.app.Application
-import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.BuildConfig
 import com.zhenyu.video.core.debug.AppRefWatcher
 import com.zhenyu.video.core.log.ReleaseTree
 import com.zhenyu.video.core.perf.PerformanceMonitor
@@ -9,6 +9,8 @@ import com.zhenyu.video.network.HttpClient
 import com.zhenyu.video.network.MockSignKeyProvider
 import com.zhenyu.video.network.MockTokenProvider
 import com.zhenyu.video.network.NetworkMonitor
+import com.zhenyu.video.network.SignKeyProvider
+import com.zhenyu.video.network.TokenProvider
 import com.zhenyu.video.platform.player.PlaybackService
 import com.zhenyu.video.storage.StorageHolder
 import timber.log.Timber
@@ -29,7 +31,7 @@ import timber.log.Timber
  *
  * 在 [AndroidManifest.xml] 中通过 `android:name=".App"` 注册。
  *
- * @see AppConstants.DEBUG 全局调试开关
+ * @see BuildConfig.DEBUG 构建类型开关
  * @see ReleaseTree Release 脱敏 Tree
  * @see NetworkMonitor 网络状态监听器
  * @see AppRefWatcher 内存泄漏检测管理器
@@ -57,8 +59,8 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // 步骤1：初始化 Timber 日志
-        if (AppConstants.DEBUG) {
+        // 步骤1：初始化 Timber 日志（T5-12 改用 BuildConfig.DEBUG，区分 Debug/Release 构建）
+        if (BuildConfig.DEBUG) {
             // Debug 构建：开启详细日志，打印调用栈
             Timber.plant(Timber.DebugTree())
         } else {
@@ -73,8 +75,20 @@ class App : Application() {
         // 步骤3：初始化网络监听（注册 ConnectivityManager 回调，UI/Repository 订阅 networkStatus）
         networkMonitor = NetworkMonitor(this).also { it.start() }
 
-        // 步骤4：初始化 OkHttp 客户端（首期 mock Token/签名，阶段 2+ 替换为账户/密钥模块）
-        HttpClient.init(MockTokenProvider(), MockSignKeyProvider())
+        // 步骤4：初始化 OkHttp 客户端（T5-12 按 BuildConfig.USE_MOCK 注入 Mock 或真实 Provider）
+        // - Debug 构建（USE_MOCK=true）：注入 MockTokenProvider / MockSignKeyProvider
+        // - Release 构建（USE_MOCK=false）：注入真实 Token/签名密钥（从 BuildConfig 读取）
+        val tokenProvider: TokenProvider = if (BuildConfig.USE_MOCK) {
+            MockTokenProvider()
+        } else {
+            TokenProvider { BuildConfig.API_TOKEN }
+        }
+        val signKeyProvider: SignKeyProvider = if (BuildConfig.USE_MOCK) {
+            MockSignKeyProvider()
+        } else {
+            SignKeyProvider { BuildConfig.SIGN_KEY }
+        }
+        HttpClient.init(tokenProvider, signKeyProvider)
 
         // 步骤5：初始化内存泄漏检测（仅 Debug 构建，自动检测 Activity/Fragment/ViewModel/View 泄漏）
         AppRefWatcher.init(this)

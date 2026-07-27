@@ -1,7 +1,7 @@
 package com.zhenyu.video.core.debug
 
 import android.app.Application
-import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.BuildConfig
 import leakcanary.AppWatcher
 import leakcanary.LeakCanary
 
@@ -25,7 +25,7 @@ import leakcanary.LeakCanary
  * - 统一记录关键模块释放调用情况，便于排查"未调用 release/cancel"导致的泄漏。
  *
  * **使用约束**：
- * - 仅在 [AppConstants.DEBUG]=true 时启用，Release 包不接入，避免影响线上性能。
+ * - 仅在 [BuildConfig.DEBUG]=true 时启用，Release 包不接入，避免影响线上性能（T5-12 环境隔离）。
  * - LeakCanary 通过 `debugImplementation` 引入，Release 构建自动剔除。
  *
  * 使用方式：
@@ -40,7 +40,7 @@ import leakcanary.LeakCanary
  * AppRefWatcher.auditResourceRelease("PlayerManager.release", "ok")
  * ```
  *
- * @see AppConstants.DEBUG 全局调试开关
+ * @see BuildConfig.DEBUG 构建类型开关
  */
 object AppRefWatcher {
 
@@ -60,7 +60,7 @@ object AppRefWatcher {
      * @param app Application 实例（保留参数以便未来切换到手动初始化）
      */
     fun init(app: Application) {
-        if (!AppConstants.DEBUG) {
+        if (!BuildConfig.DEBUG) {
             // Release 构建：不接入 LeakCanary
             return
         }
@@ -88,7 +88,7 @@ object AppRefWatcher {
      * @param name 描述名（用于泄漏报告定位）
      */
     fun watch(obj: Any, name: String) {
-        if (!AppConstants.DEBUG) return
+        if (!BuildConfig.DEBUG) return
         if (!initialized) return
         AppWatcher.objectWatcher.expectWeaklyReachable(obj, name)
     }
@@ -109,7 +109,7 @@ object AppRefWatcher {
      * @param result 释放结果（"ok" / "skip: 原因" / "fail: 原因"）
      */
     fun auditResourceRelease(module: String, result: String) {
-        if (!AppConstants.DEBUG) return
+        if (!BuildConfig.DEBUG) return
         timber.log.Timber.tag("ZyLeakAudit").d("$module -> $result")
     }
 
@@ -121,6 +121,6 @@ object AppRefWatcher {
      * @return true=已启用，false=未启用（Release 构建）
      */
     fun isEnabled(): Boolean {
-        return AppConstants.DEBUG && initialized
+        return BuildConfig.DEBUG && initialized
     }
 }

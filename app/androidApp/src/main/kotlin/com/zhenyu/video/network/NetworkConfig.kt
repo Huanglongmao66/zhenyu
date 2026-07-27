@@ -1,5 +1,6 @@
 package com.zhenyu.video.network
 
+import com.zhenyu.video.BuildConfig
 import com.zhenyu.video.core.constants.AppConstants
 
 /**
@@ -8,28 +9,43 @@ import com.zhenyu.video.core.constants.AppConstants
  * 集中管理 BaseUrl、超时、连接池、重试等网络层全局配置，
  * 业务代码禁止硬编码网络参数，统一引用本对象。
  *
- * 阶段 1 首期使用 mock 配置，阶段 4 接入真实服务端后切换。
+ * **T5-12 环境隔离**：
+ * - `BASE_URL`、`VIDEO_CDN_BASE_URL`、`USE_MOCK` 改为引用 `BuildConfig` 字段，
+ *   由 `app/androidApp/build.gradle.kts` 中 `defaultConfig` / `buildTypes` 按 debug/release 切换。
+ * - 测试包（debug）：mock 数据 + 测试域名
+ * - 正式包（release）：真实域名 + 关闭 mock
  *
  * @see AppConstants.Network 网络常量
+ * @see com.zhenyu.video.BuildConfig
  */
 object NetworkConfig {
 
-    /** 接口 BaseUrl（首期 mock，阶段 4 切换为真实地址）。 */
-    const val BASE_URL: String = "https://api.zhenyu.video/"
-
-    /** 视频分片下载 BaseUrl（首期 mock）。 */
-    const val VIDEO_CDN_BASE_URL: String = "https://cdn.zhenyu.video/"
+    /**
+     * 接口 BaseUrl（T5-12 改为 BuildConfig 注入）。
+     *
+     * - Debug 构建：`https://api-dev.zhenyu.video/`（测试环境）
+     * - Release 构建：`https://api.zhenyu.video/`（正式环境）
+     */
+    val BASE_URL: String get() = BuildConfig.BASE_URL
 
     /**
-     * 是否启用本地 Mock 数据（阶段 2-3 占位）。
+     * 视频分片下载 BaseUrl（T5-12 改为 BuildConfig 注入）。
+     *
+     * - Debug 构建：`https://cdn-dev.zhenyu.video/`（测试 CDN）
+     * - Release 构建：`https://cdn.zhenyu.video/`（正式 CDN）
+     */
+    val VIDEO_CDN_BASE_URL: String get() = BuildConfig.VIDEO_CDN_BASE_URL
+
+    /**
+     * 是否启用本地 Mock 数据（T5-12 改为 BuildConfig 注入）。
      *
      * - true：[com.zhenyu.video.data.repository.VideoRepository] 等仓库直接返回
      *   [com.zhenyu.video.data.mock.MockDataStore] 内存数据，不发起真实 HTTP 请求。
      * - false：走真实 OkHttp 接口（阶段 4 接入服务端后切 false）。
      *
-     * 阶段 1-3 默认 true，避免无服务端时网络报错阻塞 UI 联调。
+     * 默认 Debug 构建启用 mock（避免无服务端时阻塞 UI 联调），Release 构建关闭。
      */
-    const val USE_MOCK: Boolean = true
+    val USE_MOCK: Boolean get() = BuildConfig.USE_MOCK
 
     /** Mock 模式下模拟网络延迟（单位：ms），用于真实呈现 Loading/刷新状态。 */
     const val MOCK_LATENCY_MS: Long = 600L

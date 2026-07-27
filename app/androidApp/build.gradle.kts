@@ -94,6 +94,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // T5-12：环境隔离通用 BuildConfig 字段（默认值，会被各 buildType 覆盖）
+        buildConfigField("String", "BASE_URL", "\"https://api.zhenyu.video/\"")
+        buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"https://cdn.zhenyu.video/\"")
+        buildConfigField("boolean", "USE_MOCK", "false")
+        buildConfigField("boolean", "ENABLE_LOGGING", "false")
+        buildConfigField("String", "API_TOKEN", "\"\"")
+        buildConfigField("String", "SIGN_KEY", "\"\"")
     }
     packaging {
         resources {
@@ -101,10 +109,30 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // T5-12：测试包环境隔离
+            // applicationIdSuffix 允许测试包与正式包共存（FileProvider authorities 用 ${applicationId} 占位）
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+            // 测试环境：mock 数据 + 详细日志 + 测试域名
+            buildConfigField("String", "BASE_URL", "\"https://api-dev.zhenyu.video/\"")
+            buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"https://cdn-dev.zhenyu.video/\"")
+            buildConfigField("boolean", "USE_MOCK", "true")
+            buildConfigField("boolean", "ENABLE_LOGGING", "true")
+            buildConfigField("String", "API_TOKEN", "\"dev-token-placeholder\"")
+            buildConfigField("String", "SIGN_KEY", "\"dev-sign-key-placeholder\"")
+        }
         release {
             // T5-11：启用 R8 混淆 + 资源压缩（详见 proguard-rules.pro）
             isMinifyEnabled = true
             isShrinkResources = true
+            // T5-12：正式环境：真实域名 + 关闭日志 + 真实密钥
+            buildConfigField("String", "BASE_URL", "\"https://api.zhenyu.video/\"")
+            buildConfigField("String", "VIDEO_CDN_BASE_URL", "\"https://cdn.zhenyu.video/\"")
+            buildConfigField("boolean", "USE_MOCK", "false")
+            buildConfigField("boolean", "ENABLE_LOGGING", "false")
+            buildConfigField("String", "API_TOKEN", "\"prod-token-placeholder\"")
+            buildConfigField("String", "SIGN_KEY", "\"prod-sign-key-placeholder\"")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -117,5 +145,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        // T5-12：AGP 8.0+ 默认关闭 BuildConfig 生成，需显式开启
+        buildConfig = true
     }
 }

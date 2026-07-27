@@ -1,6 +1,6 @@
 package com.zhenyu.video.network
 
-import com.zhenyu.video.core.constants.AppConstants
+import com.zhenyu.video.BuildConfig
 import okhttp3.Interceptor
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -13,13 +13,17 @@ import timber.log.Timber
  * 统一打印请求与响应的关键信息，便于调试网络问题。
  *
  * 行为规范（详见 [Log.kt](../core/log/Log.kt) 与 [技术文档](docs/技术文档.md)）：
- * - Debug 构建（[AppConstants.DEBUG] == true）：打印完整请求/响应（method、url、code、耗时、body 摘要）。
+ * - Debug 构建（[BuildConfig.DEBUG] == true）：打印完整请求/响应（method、url、code、耗时、body 摘要）。
  * - Release 构建：仅打印 method、url、code、耗时，**禁止打印 body**（可能含敏感信息）。
  * - 禁止打印：Token、签名密钥、视频播放地址（已由 [HeaderInterceptor] 注入，日志中需脱敏）。
  *
  * 注意：body 读取后需写入新响应返回，避免 body 被消费导致下游读取失败。
  *
- * @see AppConstants.DEBUG 全局调试开关
+ * **T5-12 环境隔离**：本拦截器与 [HttpClient] 中由 [BuildConfig.ENABLE_LOGGING] 控制的
+ * [okhttp3.logging.HttpLoggingInterceptor] 互补——前者负责业务关键信息打印（受 DEBUG 控制），
+ * 后者负责 OkHttp 通用日志（受 ENABLE_LOGGING 控制，BASIC 级别）。
+ *
+ * @see BuildConfig.DEBUG 构建类型开关
  */
 class LoggingInterceptor : Interceptor {
 
@@ -38,7 +42,7 @@ class LoggingInterceptor : Interceptor {
         val method = request.method
         val url = request.url.toString()
 
-        if (AppConstants.DEBUG) {
+        if (BuildConfig.DEBUG) {
             Timber.tag(tag).d("→ %s %s", method, url)
         } else {
             Timber.tag(tag).d("→ %s %s", method, url)
@@ -47,7 +51,7 @@ class LoggingInterceptor : Interceptor {
         return try {
             val response = chain.proceed(request)
             val costMs = System.currentTimeMillis() - startMs
-            if (AppConstants.DEBUG) {
+            if (BuildConfig.DEBUG) {
                 val bodyPreview = bodyPreview(response)
                 Timber.tag(tag).d("← %d %s (%dms) body=%s", response.code, url, costMs, bodyPreview)
                 // 重新包装 body 供下游读取
