@@ -1,0 +1,256 @@
+Run ./gradlew :app:androidApp:assembleDebug
+Downloading https://mirrors.cloud.tencent.com/gradle/gradle-9.6.1-bin.zip
+.............10%.............20%..............30%.............40%..............50%.............60%.............70%..............80%.............90%..............100%
+
+Welcome to Gradle 9.6.1!
+
+Here are the highlights of this release:
+ - Improved Configuration Cache hit rates
+ - Additional CLI rendering options
+ - Important project hierarchy lookup deprecations
+
+For more details see https://docs.gradle.org/9.6.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :app:androidApp:assembleDebug
+
+> Configure project :core
+w: ⚠️ Native task 'iosSimulatorArm64Test' is disabled
+Task 'iosSimulatorArm64Test' for target 'ios_simulator_arm64' cannot run on the current host (linux-x86_64).
+Reason: simulator tests require macOS
+Solution: To suppress this warning, add 'kotlin.native.ignoreDisabledTargets=true' to gradle.properties.
+
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1785139476523.json
+
+FAILURE: Build failed with an exception.
+
+
+1 problem was found storing the configuration cache.
+* What went wrong:
+Configuration cache state could not be cached: field `compileTimeDependencies` of task `:app:androidApp:dataBindingMergeDependencyArtifactsDebug` of type `com.android.build.gradle.internal.tasks.databinding.DataBindingMergeDependencyArtifactsTask`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection'
+- Task `:app:androidApp:dataBindingMergeDependencyArtifactsDebug` of type `com.android.build.gradle.internal.tasks.databinding.DataBindingMergeDependencyArtifactsTask`: error writing value of type 'org.gradle.api.internal.artifacts.configurations.ResolutionBackedFileCollection'
+> Could not resolve all files for configuration ':app:androidApp:debugCompileClasspath'.
+
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+See the complete report at file:///home/runner/work/zhenyu/zhenyu/build/reports/configuration-cache/ad8jiymrv5beml2wfj44seklp/f0d0o6ck84tsjsrxuvgjw6o4d/configuration-cache-report.html
+      > Could not find org.jetbrains.kotlin:kotlin-stdlib:2.4.10.
+
+        Searched in the following locations:
+[Incubating] Problems report is available at: file:///home/runner/work/zhenyu/zhenyu/build/reports/problems/problems-report.html
+          - https://jitpack.io/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10.pom
+
+        Required by:
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+            project ':app:androidApp'
+
+            project ':app:androidApp' > project ':app:shared'
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+            project ':app:androidApp' > project ':app:shared' > project ':core'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.databinding:viewbinding:9.0.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/databinding/viewbinding/9.0.1/viewbinding-9.0.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.squareup.leakcanary:leakcanary-android:2.14.
+        Searched in the following locations:
+          - https://jitpack.io/com/squareup/leakcanary/leakcanary-android/2.14/leakcanary-android-2.14.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.core:core-ktx:1.15.0.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/core/core-ktx/1.15.0/core-ktx-1.15.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.appcompat:appcompat:1.7.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/appcompat/appcompat/1.7.1/appcompat-1.7.1.pom
+        Required by:
+            project ':app:androidApp'
+
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.activity:activity-ktx:1.10.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/activity/activity-ktx/1.10.1/activity-ktx-1.10.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.fragment:fragment-ktx:1.8.3.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/fragment/fragment-ktx/1.8.3/fragment-ktx-1.8.3.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0-beta01.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/lifecycle/lifecycle-viewmodel-ktx/2.11.0-beta01/lifecycle-viewmodel-ktx-2.11.0-beta01.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.lifecycle:lifecycle-runtime-ktx:2.11.0-beta01.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/lifecycle/lifecycle-runtime-ktx/2.11.0-beta01/lifecycle-runtime-ktx-2.11.0-beta01.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.lifecycle:lifecycle-livedata-ktx:2.11.0-beta01.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/lifecycle/lifecycle-livedata-ktx/2.11.0-beta01/lifecycle-livedata-ktx-2.11.0-beta01.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.navigation:navigation-fragment-ktx:2.8.0.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/navigation/navigation-fragment-ktx/2.8.0/navigation-fragment-ktx-2.8.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.navigation:navigation-ui-ktx:2.8.0.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/navigation/navigation-ui-ktx/2.8.0/navigation-ui-ktx-2.8.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.google.android.material:material:1.12.0.
+        Searched in the following locations:
+          - https://jitpack.io/com/google/android/material/material/1.12.0/material-1.12.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.constraintlayout:constraintlayout:2.1.4.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/constraintlayout/constraintlayout/2.1.4/constraintlayout-2.1.4.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.viewpager2:viewpager2:1.1.0.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/viewpager2/viewpager2/1.1.0/viewpager2-1.1.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.recyclerview:recyclerview:1.3.2.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/recyclerview/recyclerview/1.3.2/recyclerview-1.3.2.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.swiperefreshlayout:swiperefreshlayout:1.1.0.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/swiperefreshlayout/swiperefreshlayout/1.1.0/swiperefreshlayout-1.1.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.datastore:datastore-preferences:1.1.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/datastore/datastore-preferences/1.1.1/datastore-preferences-1.1.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0.
+        Searched in the following locations:
+          - https://jitpack.io/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.11.0/kotlinx-coroutines-android-1.11.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3.
+        Searched in the following locations:
+          - https://jitpack.io/org/jetbrains/kotlinx/kotlinx-serialization-json/1.7.3/kotlinx-serialization-json-1.7.3.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find io.coil-kt:coil:2.7.0.
+        Searched in the following locations:
+          - https://jitpack.io/io/coil-kt/coil/2.7.0/coil-2.7.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.jakewharton.timber:timber:5.0.1.
+        Searched in the following locations:
+          - https://jitpack.io/com/jakewharton/timber/timber/5.0.1/timber-5.0.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.github.ctiao:DanmakuFlameMaster:0.9.25.
+        Searched in the following locations:
+          - https://jitpack.io/com/github/ctiao/DanmakuFlameMaster/0.9.25/DanmakuFlameMaster-0.9.25.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.squareup.okhttp3:okhttp:4.12.0.
+        Searched in the following locations:
+          - https://jitpack.io/com/squareup/okhttp3/okhttp/4.12.0/okhttp-4.12.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find com.squareup.okhttp3:logging-interceptor:4.12.0.
+        Searched in the following locations:
+          - https://jitpack.io/com/squareup/okhttp3/logging-interceptor/4.12.0/logging-interceptor-4.12.0.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-exoplayer:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-exoplayer/1.4.1/media3-exoplayer-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-exoplayer-hls:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-exoplayer-hls/1.4.1/media3-exoplayer-hls-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-exoplayer-dash:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-exoplayer-dash/1.4.1/media3-exoplayer-dash-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-ui:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-ui/1.4.1/media3-ui-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-common:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-common/1.4.1/media3-common-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-datasource-okhttp:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-datasource-okhttp/1.4.1/media3-datasource-okhttp-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-datasource:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-datasource/1.4.1/media3-datasource-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+   > Could not resolve all dependencies for configuration ':app:androidApp:debugCompileClasspath'.
+      > Could not find androidx.media3:media3-transformer:1.4.1.
+        Searched in the following locations:
+          - https://jitpack.io/androidx/media3/media3-transformer/1.4.1/media3-transformer-1.4.1.pom
+        Required by:
+            project ':app:androidApp'
+
+* Try:
+> The project declares repositories, effectively ignoring the repositories you have declared in the settings.
+   To determine how project repositories are declared, configure your build to fail on project repositories.
+   For more information, please refer to https://docs.gradle.org/9.6.1/userguide/declaring_repositories.html#sub:fail_build_on_project_repositories in the Gradle documentation.
+> If the artifact you are trying to retrieve can be found in the repository but without metadata in 'Maven POM' format, you need to adjust the 'metadataSources { ... }' of the repository declaration.
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 1m 20s
+For more on this, please refer to https://docs.gradle.org/9.6.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+Configuration cache entry discarded due to serialization error.
+Error: Process completed with exit code 1.
